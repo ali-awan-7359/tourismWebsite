@@ -1,7 +1,8 @@
 # Karakoram Trails by Luqman
 
 Website for Karakoram Trails, which runs trips through northern Pakistan from Skardu.
-The page is laid out as a drive up the Karakoram Highway and ends in a trip planner
+Scrolling drives a Prado up the Karakoram Highway in 3D, through five stops, from
+morning in Skardu to a snowy night at Khunjerab Pass. The page ends in a trip planner
 that writes a WhatsApp message to Luqman.
 
 Live site: https://tourism-website-five-chi.vercel.app
@@ -23,6 +24,9 @@ npm run lint
 npm run build
 ```
 
+To try it on a phone, run `npm run dev` and open the "Network" address it prints, with
+the phone on the same Wi-Fi.
+
 The build downloads the fonts from Google, so it needs an internet connection.
 
 ## Change the content
@@ -41,17 +45,18 @@ The build downloads the fonts from Google, so it needs an internet connection.
 
 ### Add or edit a place
 
-Each entry in `src/lib/places.ts` appears on the road and in the planner, in the
-order listed. The road redraws itself to fit.
+Each entry in `src/lib/places.ts` appears on the road, in the phone menu and in the
+planner, in the order listed. Editing the text of a place needs no other change.
 
 - `seasons` has 12 numbers, January to December: `2` good, `1` possible but cold,
   `0` usually shut by snow. The planner shows these when a month is picked.
 - `photo` is optional. Put the file in `public/images` and give its real pixel
-  width and height, because photos are never shown larger than that. Aim for
-  1600px wide or more.
-- A new place also needs an entry with the same `id` in `biomes`
-  (`src/drive/land.ts`), a camera view in `src/drive/view.ts` and an entry in
-  `src/lib/scenery.ts`.
+  width and height. The stop cards crop it to 3:2, so keep the subject near the
+  middle. Aim for 1600px wide or more.
+- A new place, or a new order, also needs work in the 3D drive: an entry with the
+  same `id` in `biomes` (`src/drive/land.ts`), a camera view in
+  `src/drive/view.ts`, and the hours in `src/drive/light.ts` checked. For the flat
+  map, add it to `src/lib/scenery.ts`.
 - On the flat map the last place is always the night scene, and the river runs
   before the one before it.
 - The sign in the hero lists the first four places.
@@ -71,7 +76,7 @@ order listed. The road redraws itself to fit.
 | `Days` | What a trip involves, over the film |
 | `LuqmanStory` | About Luqman, with the current time in Skardu |
 | `Planner` | Builds the WhatsApp message |
-| `Footer` | Social links |
+| `Footer` | Social links, drawn as number plates |
 
 `Trip` holds the chosen places, so the stops and the planner stay in sync.
 Nothing is stored or sent by the site itself.
@@ -79,8 +84,17 @@ Nothing is stored or sent by the site itself.
 ### The 3D drive
 
 Everything is generated in code with three.js; there are no model files. It loads
-after the hero, draws only while on screen, and lowers its resolution if frames
-arrive late.
+after the hero, prepares its graphics before the visitor reaches it, draws only while
+on screen, and lowers its resolution if frames arrive late.
+
+If the browser takes the graphics context away, the scene is rebuilt. After three
+losses, the page switches to the flat map.
+
+To see the flat map, turn on "reduce motion" in your system settings, or in Chrome
+DevTools under Rendering, "Emulate CSS media feature prefers-reduced-motion".
+
+Distances in the code run towards negative `z`: the road starts near 26 and ends at
+-1500. The land is an impression of each place, not a survey.
 
 | File in `src/drive` | What it does |
 | --- | --- |
@@ -100,5 +114,6 @@ when the link is shared.
 
 ## Built with
 
-Next.js 16, React 19, Tailwind CSS 4, Motion and three.js. Type is Overpass, based on highway
-sign lettering, with Noto Nastaliq Urdu for the Urdu names.
+Next.js 16, React 19, Tailwind CSS 4, Motion and three.js (pinned to an exact version,
+as its releases often change behaviour). Type is Overpass, based on highway sign
+lettering, with Noto Nastaliq Urdu for the Urdu names.
