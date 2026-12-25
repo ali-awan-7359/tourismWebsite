@@ -1,3 +1,4 @@
+import Around from "@/components/Around";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import Journey from "@/components/Journey";
@@ -36,6 +37,10 @@ const structuredData = {
     "Gilgit-Baltistan",
     "Skardu",
     "Fairy Meadows",
+    "Deosai National Park",
+    "Shigar Valley",
+    "Sarfaranga Cold Desert",
+    "Khaplu",
     "Naltar Valley",
     "Khunjerab Pass",
     "Pakistan tourism",
@@ -70,6 +75,7 @@ export default function Home() {
           <div id="home" />
           <Hero />
           <Journey />
+          <Around />
           <LuqmanStory />
           <Planner />
         </main>

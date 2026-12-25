@@ -140,7 +140,7 @@ function StopCard({ place, right }: { place: Place; right: boolean }) {
 }
 
 /** Which side the card sits, opposite whatever there is to see. */
-const cardRight = new Set(["fairy-meadows", "passu", "kachura", "skardu"]);
+const cardRight = new Set(["fairy-meadows", "passu", "kachura", "skardu", "sarfaranga"]);
 
 function Stretch({ leg, open }: { leg: Leg; open: boolean }) {
   return (

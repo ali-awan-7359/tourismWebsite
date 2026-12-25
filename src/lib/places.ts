@@ -136,6 +136,19 @@ export const places: Place[] = [
     see: "Shangrila, and the walk down to Upper Kachura Lake",
   },
   {
+    id: "chunda",
+    leg: "south",
+    name: "Chunda Valley",
+    urdu: "چندا",
+    region: "Skardu",
+    metres: "2,500",
+    seasons: [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 1, 1],
+    when: "April for late blossom, June to September for the meadows.",
+    description:
+      "A narrow road climbs to orchards and terraced fields high above the Skardu valley. Being higher, it blossoms after the town does.",
+    see: "The view back over Skardu and the Indus, the upper village, the meadows above it",
+  },
+  {
     id: "airport",
     leg: "south",
     landmark: true,
@@ -160,13 +173,52 @@ export const places: Place[] = [
     when: "April to October. Come in winter to see snow lying on the sand dunes.",
     description:
       "Where Luqman lives, and the way in to the biggest mountains in the country. The valley floor is wide enough to hold a river, a town and a cold desert.",
-    see: "Katpana dunes, Kharpocho fort, Deosai plains in summer",
+    see: "Kharpocho fort, the Katpana dunes, and the places around the town listed further down",
     photo: {
       src: "/images/skardu.jpeg",
       alt: "Snow lying over sand dunes near Skardu, with white mountains behind",
       width: 734,
       height: 418,
     },
+  },
+  {
+    id: "deosai",
+    leg: "south",
+    name: "Deosai Plains",
+    urdu: "دیوسائی",
+    region: "Deosai National Park",
+    metres: "4,100",
+    seasons: [0, 0, 0, 0, 0, 1, 2, 2, 2, 1, 0, 0],
+    when: "July to September. Snow shuts the road for most of the year.",
+    description:
+      "The road climbs past Satpara Lake to one of the highest plains in the world. No trees, just grass, streams and wildflowers, and brown bears if you are lucky.",
+    see: "Satpara Lake on the way up, the bridge at Bara Pani, Sheosar Lake",
+  },
+  {
+    id: "sarfaranga",
+    leg: "south",
+    name: "Sarfaranga Desert",
+    urdu: "سرفرنگا",
+    region: "Shigar",
+    metres: "2,300",
+    seasons: [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 1, 1],
+    when: "April to October. Ask about the jeep rally, as its dates move.",
+    description:
+      "A cold desert beside the Indus, on the road to Shigar. High white sand, snowy mountains behind it, and jeeps to take you over the dunes.",
+    see: "A jeep ride over the dunes, and sunset from the top of one",
+  },
+  {
+    id: "shigar",
+    leg: "south",
+    name: "Shigar",
+    urdu: "شگر",
+    region: "Shigar valley",
+    metres: "2,300",
+    seasons: [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 1, 1],
+    when: "April to October.",
+    description:
+      "A green valley of orchards and old wooden mosques, and the way in to K2. The fort was built on a boulder in the 17th century and is now a hotel.",
+    see: "Shigar Fort, Amburiq mosque, the lanes of the old village",
   },
   {
     id: "khaplu",
@@ -219,12 +271,12 @@ export const forks: Record<
     text: "Near Jaglot, the Skardu road leaves the Karakoram Highway.",
     ways: [
       { takes: "north", name: "Khunjerab Pass", stops: "Hunza, Passu and the Chinese border" },
-      { takes: "south", name: "Skardu", stops: "Basho, Kachura, then Khaplu or Kharmang" },
+      { takes: "south", name: "Skardu", stops: "Deosai, Shigar, then Khaplu or Kharmang" },
     ],
   },
   "fork-two": {
     title: "The road splits again",
-    text: "Past Skardu, one road follows the Shyok and the other the Indus.",
+    text: "East of Skardu, one road follows the Shyok and the other the Indus.",
     ways: [
       { takes: "khaplu", name: "Khaplu", stops: "The palace and an old wooden mosque" },
       { takes: "kharmang", name: "Kharmang", stops: "Manthokha waterfall" },

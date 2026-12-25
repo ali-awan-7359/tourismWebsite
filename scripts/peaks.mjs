@@ -27,6 +27,8 @@ const blocks = {
   // Across the Indus from Skardu, and the range behind the town.
   skarduNorth: { at: [35.42, 75.62], look: 0, wide: 24, deep: 14 },
   skarduSouth: { at: [35.18, 75.6], look: 185, wide: 24, deep: 14 },
+  // The range above Shigar.
+  shigar: { at: [35.57, 75.8], look: 60, wide: 20, deep: 14 },
   // Masherbrum, up the Hushe valley from Khaplu.
   masherbrum: { at: [35.612, 76.305], look: 357, wide: 18, deep: 12 },
   kharmang: { at: [35.05, 76.2], look: 80, wide: 18, deep: 12 },

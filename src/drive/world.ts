@@ -457,6 +457,27 @@ function* plants() {
   yield;
   yield* plant("kachura", () => blossom("#a9b83c", "#c6cc55"), 30, 110, 130, 120, 70);
   yield;
+  yield* plant("chunda", () => blossom("#e58fb0", "#fbd3e0"), 50, 190, 125, 125, 60);
+  yield;
+  yield* plant("chunda", () => blossom("#f1dfe2", "#ffffff"), 51, 110, 125, 125, 60);
+  yield;
+  yield* plant("chunda", () => poplar, 52, 150, 125, 125, 75, 10);
+  yield;
+  // Deosai has no trees: only flowers, in July and August, and stones.
+  yield* plant("deosai", flowers("#f2cf3a"), 53, 420, 120, 140, 70, 6);
+  yield;
+  yield* plant("deosai", flowers("#9a6fd0"), 54, 380, 120, 140, 70, 6);
+  yield;
+  yield* plant("deosai", () => rock("#8b8172"), 55, 130, 130, 140, 90);
+  yield;
+  yield* plant("sarfaranga", () => rock("#93816d"), 56, 60, 130, 130, 95);
+  yield;
+  yield* plant("shigar", () => poplar, 57, 260, 130, 110, 75, 10);
+  yield;
+  yield* plant("shigar", () => blossom("#d9a441", "#e9c55c"), 58, 150, 130, 110, 60);
+  yield;
+  yield* plant("shigar", () => blossom("#7f9f3e", "#a3bd50"), 59, 150, 130, 110, 60);
+  yield;
   yield* plant("airport", () => bare, 35, 60, 130, 130, 40);
   yield;
   yield* plant("airport", () => rock("#a08f79"), 36, 90, 130, 130, 60);
@@ -534,6 +555,22 @@ function* animals() {
   yield* graze("khunjerab", 60, () => yak, 34, 4, 30, 12, 22, 1, 1.35);
   yield;
   yield* graze("basho", 0, () => goat("#8a5a34", "#f3eadd"), 47, 15, 60, 10, 32, 1, 1.35);
+  yield;
+  // A Himalayan brown bear and her cub, which Deosai was made a park to protect.
+  const bear = join([
+    ...legs(0.34, 0.6, 0.62, 0.3, "#5b3d25"),
+    [box(1.05, 0.95, 1.9, 0, 1.0, 0), "#7a5433"],
+    [box(0.95, 0.4, 0.8, 0, 1.55, -0.45), "#8a6240"],
+    [box(0.66, 0.6, 0.62, 0, 1.3, -1.2), "#7a5433"],
+    [box(0.32, 0.28, 0.34, 0, 1.18, -1.62), "#c19a6d"],
+    [box(0.18, 0.18, 0.1, 0.25, 1.68, -1.1), "#5b3d25"],
+    [box(0.18, 0.18, 0.1, -0.25, 1.68, -1.1), "#5b3d25"],
+  ]);
+  yield* graze("deosai", -34, () => bear, 60, 1, 4, 10, 12, 1, 1.7);
+  yield;
+  yield* graze("deosai", -30, () => bear, 61, 1, 3, 16, 17, 1, 0.9);
+  yield;
+  yield* graze("chunda", 5, () => goat("#5a3a26", "#f0e6da"), 62, 12, 60, 10, 28, 1, 1.25);
   yield;
   yield* graze("khaplu", 10, () => goat("#3a2c24", "#efe8dc"), 48, 10, 60, 9, 22, -1, 1.25);
   yield;
@@ -661,6 +698,15 @@ function* peaks() {
   yield;
   seen("kachura", [["kachura", "dry", -200, -310, 46, 17, 56], ["skarduSouth", "dry", -260, 310, -30, 14, 50]]);
   yield;
+  seen("chunda", [["skarduNorth", "dry", -230, 335, -42, 16, 54], ["skarduSouth", "dry", -240, -335, 42, 15, 46]]);
+  yield;
+  // On a clear day Nanga Parbat stands over Sheosar Lake.
+  seen("deosai", [["nanga", "high", -350, 215, -20, 17, 34], ["skarduSouth", "dry", -260, -350, 40, 15, 26]]);
+  yield;
+  seen("sarfaranga", [["shigar", "high", -400, -150, 16, 17, 50], ["skarduNorth", "dry", -230, 350, -42, 15, 48]]);
+  yield;
+  seen("shigar", [["shigar", "high", -330, 230, -26, 18, 54], ["kharmang", "dry", -230, -335, 42, 15, 48]]);
+  yield;
   seen("airport", [["skarduSouth", "dry", -190, 350, -48, 16, 58], ["skarduNorth", "dry", -260, -340, 35, 15, 52]]);
   yield;
   seen("skardu", [["skarduNorth", "dry", -200, -340, 48, 16, 56], ["kharmang", "dry", -260, 320, -32, 16, 52]]);
@@ -771,6 +817,11 @@ function* buildings(fonts: Fonts, stones: Stone[]) {
   yield;
   // Kachura: the lake, and Shangrila's red roofs along its shore.
   if (stopAt("kachura") !== undefined) {
+    for (const other of lakes.slice(1)) {
+      const mere = new THREE.Mesh(new THREE.CircleGeometry(other.radius * 1.16, 40).rotateX(-Math.PI / 2), still);
+      mere.position.set(roadX(other.z) + other.offset, landHeight(other.offset, other.z) + 1.5, other.z);
+      group.add(mere);
+    }
     const lake = lakes[0];
     const x = roadX(lake.z) + lake.offset;
     const y = landHeight(lake.offset, lake.z) + 1.5;
@@ -876,6 +927,61 @@ function* buildings(fonts: Fonts, stones: Stone[]) {
     for (const side of [-1, 1]) add(rock, box(4, 8, 5), walls[0], side * 7, 26, 0);
     add(rock, box(6, 4, 5), walls[2], 0, 29, 0);
     for (let i = 0; i < 4; i++) add(rock, box(0.8, 1.1, 0.2), glow, -4.5 + i * 3, 25.6, 3.55);
+  }
+
+  yield;
+  const chunda = stopAt("chunda");
+  if (chunda !== undefined) village(chunda + 10, 130, 26, 18, 81);
+
+  // Sarfaranga: jeeps on the dunes, as at the rally, and a camp.
+  const sarfaranga = stopAt("sarfaranga");
+  if (sarfaranga !== undefined) {
+    const dark = flat("#1d1e20");
+    ([[-34, -15, "#d9482b", 0.5], [-52, -30, "#2f7fb5", 0.2], [-76, -20, "#f3f3ef", 0.75]] as const).forEach(([along, offset, colour, turn]) => {
+      const jeep = place(sarfaranga + along, offset, 0.1);
+      jeep.rotation.y = turn;
+      jeep.scale.setScalar(1.2);
+      add(jeep, box(2, 0.8, 4.2), flat(colour), 0, 1.05, 0);
+      add(jeep, box(1.8, 0.85, 1.9), dark, 0, 1.85, 0.4);
+      add(jeep, box(1.7, 0.12, 1.8), flat(colour), 0, 2.33, 0.4);
+      for (const x of [-0.95, 0.95]) for (const z of [-1.35, 1.35]) {
+        add(jeep, new THREE.CylinderGeometry(0.55, 0.55, 0.4, 10).rotateZ(Math.PI / 2), dark, x, 0.55, z);
+      }
+      add(jeep, box(0.05, 2.6, 0.05), dark, 0.8, 2.6, 2);
+      add(jeep, box(0.05, 0.55, 0.9), flat("#ffc21a"), 0.8, 3.6, 2.45);
+    });
+    const tent = new THREE.ConeGeometry(2.6, 2.8, 4).rotateY(Math.PI / 4);
+    ["#ffc21a", "#d9482b", "#f3f3ef", "#2f7fb5"].forEach((colour, i) => {
+      add(place(sarfaranga - 74 - i * 9, -(38 + (i % 2) * 9)), tent, flat(colour), 0, 1.3, 0);
+    });
+  }
+
+  yield;
+  // Shigar: the fort on its great boulder, Amburiq mosque and the village.
+  const shigar = stopAt("shigar");
+  if (shigar !== undefined) {
+    village(shigar + 90, 130, 18, 28, 82);
+    const carved = flat("#6b472c");
+    const stone = flat("#b7a58c");
+    const fort = place(shigar - 80, 34, -1);
+    fort.rotation.y = -0.45;
+    add(fort, new THREE.IcosahedronGeometry(1, 1).scale(15, 7, 11), flat("#8d7f70"), 0, 1.5, 0);
+    add(fort, box(20, 8, 12), stone, 0, 10, 0);
+    for (const y of [7.4, 9.6, 11.8, 14]) add(fort, box(20.5, 0.45, 12.5), carved, 0, y, 0);
+    add(fort, box(9, 4.4, 9), flat("#e6d9c2"), -3.5, 16.2, 0);
+    add(fort, box(10, 0.5, 10), carved, -3.5, 18.6, 0);
+    add(fort, box(5, 3, 1.8), carved, 5, 12, 6.6);
+    add(fort, box(4.2, 1.9, 0.3), glow, 5, 12.1, 7.55);
+    for (const x of [-7.6, -4.6, -1.6]) add(fort, box(1.2, 1.7, 0.2), glow, x, 11, 6.1);
+    for (const x of [-5.6, -1.6]) add(fort, box(1.2, 1.7, 0.2), glow, x, 16.2, 4.6);
+
+    const mosque = place(shigar - 50, 20, -0.6);
+    mosque.rotation.y = -0.4;
+    add(mosque, box(8, 4.6, 8), flat("#eee4d0"), 0, 2.3, 0);
+    for (const y of [1.6, 3.4, 4.8]) add(mosque, box(8.5, 0.4, 8.5), carved, 0, y, 0);
+    add(mosque, new THREE.CylinderGeometry(0.4, 6.2, 2.4, 4).rotateY(Math.PI / 4), flat("#7d5a3c"), 0, 6.1, 0);
+    add(mosque, new THREE.ConeGeometry(1.5, 3.8, 4).rotateY(Math.PI / 4), flat("#7d5a3c"), 0, 8.9, 0);
+    for (const x of [-2.2, 2.2]) add(mosque, box(1, 1.6, 0.2), glow, x, 2.5, 4.1);
   }
 
   yield;
@@ -1017,8 +1123,9 @@ function* buildings(fonts: Fonts, stones: Stone[]) {
   running(-34, -188, "#8a9d96");
   if (stopAt("hunza") !== undefined) running(-1050, -1625, "#57b4bb");
   else {
-    running(-1595, -2170, "#6fa9b0");
-    running(-2770, FINISH - 260, stopAt("khaplu") === undefined ? "#6fa9b0" : "#86aaa9");
+    running(-1865, -2440, "#6fa9b0");
+    running(-2745, -3010, "#6fa9b0");
+    running(-3910, FINISH - 260, stopAt("khaplu") === undefined ? "#6fa9b0" : "#86aaa9");
   }
   water.position.set(roadX(RIVER), roadY(RIVER) - 7.6, RIVER);
   group.add(water);

@@ -57,6 +57,38 @@ export const terrains: Record<string, Terrain> = {
       { id: "pine", weight: 5, radius: 30 },
     ],
   },
+  chunda: {
+    ground: "#d3dc97",
+    things: [
+      { id: "blossom", weight: 6, radius: 34 },
+      { id: "blossom-white", weight: 4, radius: 34 },
+      { id: "goat", weight: 2, radius: 14, max: 8 },
+    ],
+  },
+  deosai: {
+    ground: "#c9c987",
+    things: [
+      { id: "boulder", weight: 4, radius: 18, max: 14 },
+      { id: "scrub", weight: 7, radius: 12, max: 26 },
+      { id: "tent", weight: 1, radius: 24, max: 2 },
+    ],
+  },
+  sarfaranga: {
+    ground: "#ecd9b4",
+    things: [
+      { id: "dune", weight: 7, radius: 62 },
+      { id: "tent", weight: 1, radius: 24, max: 3 },
+      { id: "boulder", weight: 1, radius: 18, max: 8 },
+    ],
+  },
+  shigar: {
+    ground: "#c3d28a",
+    things: [
+      { id: "blossom-white", weight: 4, radius: 34 },
+      { id: "pine", weight: 3, radius: 30 },
+      { id: "goat", weight: 2, radius: 14, max: 8 },
+    ],
+  },
   airport: {
     ground: "#e9d9b8",
     things: [

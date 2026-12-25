@@ -84,6 +84,32 @@ const kinds: Record<string, Kind> = {
     rock: ["#94806a", "#a8937b", "#7e6c59"],
     wallStart: 66, wall: 120, snow: 60,
   },
+  // Terraces high above the valley floor.
+  chunda: {
+    height: 36,
+    ground: ["#a3bd52", "#b5cb63", "#91ab47"],
+    rock: ["#8d7d6c", "#a08f7c", "#776859"],
+    wallStart: 54, wall: 120, snow: 56, terraced: true,
+  },
+  // A high open plain, with low hills a long way back.
+  deosai: {
+    height: 52,
+    ground: ["#a5a958", "#b7b868", "#93994e"],
+    rock: ["#857a69", "#978b78", "#71675a"],
+    wallStart: 125, wall: 62, snow: 30, level: 0.55,
+  },
+  sarfaranga: {
+    height: 10,
+    ground: ["#e0c394", "#ead0a4", "#d3b382"],
+    rock: ["#8c7b6c", "#9e8c7b", "#796a5d"],
+    wallStart: 105, wall: 115, snow: 52, dunes: true,
+  },
+  shigar: {
+    height: 14,
+    ground: ["#93b14c", "#a5c15b", "#82a042"],
+    rock: ["#8f7c69", "#a18d79", "#7a6a59"],
+    wallStart: 62, wall: 125, snow: 62,
+  },
   airport: {
     height: 10,
     ground: ["#d8c096", "#e2cca5", "#cbb286"],
@@ -125,20 +151,26 @@ type Route = { stops: [string, number][]; forks: Fork[]; river: number; lakes: L
 
 const start: Route["stops"] = [["raikot", -60], ["fairy-meadows", -290], ["fork", -560], ["fork-out", -990]];
 const toSkardu: Route["stops"] = [
-  ...start, ["basho", -1190], ["kachura", -1460], ["airport", -1730], ["skardu", -2000], ["fork-two", -2260], ["fork-two-out", -2690],
+  ...start, ["basho", -1190], ["kachura", -1460], ["chunda", -1730], ["airport", -2000], ["skardu", -2270],
+  ["deosai", -2570], ["deosai-out", -2655], ["sarfaranga", -2870], ["shigar", -3140], ["fork-two", -3400], ["fork-two-out", -3830],
 ];
 const kachura: Lake = { z: -1478, offset: -52, radius: 36 };
+/** Sheosar, at the far edge of the Deosai plains. */
+const sheosar: Lake = { z: -2650, offset: 46, radius: 32 };
 
 // As on the real roads: the Indus at Raikot, the Hunza River to Passu, the Indus
 // again at Skardu, then the Shyok to Khaplu or the Indus to Kharmang.
 const indusGorge: Stream = [[-34, -62, 0], [-62, -46, 20], [-140, -48, 18], [-188, -52, 0]];
-const lastStretch: Stream = [[-2770, -52, 0], [-2810, -52, 30], [-2890, -56, 42], [-3040, -62, 44], [-3620, -62, 40]];
+/** The Indus again, along the edge of the Sarfaranga dunes. */
+const sarfarangaBank: Stream = [[-2745, 60, 0], [-2790, 62, 38], [-2870, 68, 46], [-2960, 62, 38], [-3010, 60, 0]];
+const lastStretch: Stream = [[-3910, -52, 0], [-3950, -52, 30], [-4030, -56, 42], [-4180, -62, 44], [-4760, -62, 40]];
 const skarduValley: Stream = [
-  [-1595, -58, 0], [-1650, -60, 30], [-1730, -66, 46], [-1860, -88, 46], [-2000, -98, 46], [-2074, -108, 34], [-2170, -84, 0],
+  [-1865, -58, 0], [-1920, -60, 30], [-2000, -66, 46], [-2130, -88, 46], [-2270, -98, 46], [-2344, -108, 34], [-2440, -84, 0],
 ];
 
 // Past each fork, an "out" stop holds the same land on both roads, so choosing one
-// changes nothing in view. The two only start to differ behind a ridge.
+// changes nothing in view. The two only start to differ behind a ridge. Deosai has one
+// to keep its plain level as far as the lake.
 
 /** Every road from Raikot Bridge to an end. They are the same up to each fork. */
 const routes = {
@@ -152,18 +184,18 @@ const routes = {
     ],
   },
   khaplu: {
-    stops: [...toSkardu, ["khaplu", -2890]],
-    forks: [{ z: -560, side: 1 }, { z: -2260, side: -1 }],
+    stops: [...toSkardu, ["khaplu", -4030]],
+    forks: [{ z: -560, side: 1 }, { z: -3400, side: -1 }],
     river: -1115,
-    lakes: [kachura],
-    stream: [...indusGorge, ...skarduValley, ...lastStretch],
+    lakes: [kachura, sheosar],
+    stream: [...indusGorge, ...skarduValley, ...sarfarangaBank, ...lastStretch],
   },
   kharmang: {
-    stops: [...toSkardu, ["kharmang", -2890]],
-    forks: [{ z: -560, side: 1 }, { z: -2260, side: 1 }],
+    stops: [...toSkardu, ["kharmang", -4030]],
+    forks: [{ z: -560, side: 1 }, { z: -3400, side: 1 }],
     river: -1115,
-    lakes: [kachura],
-    stream: [...indusGorge, ...skarduValley, ...lastStretch],
+    lakes: [kachura, sheosar],
+    stream: [...indusGorge, ...skarduValley, ...sarfarangaBank, ...lastStretch],
   },
 } satisfies Record<string, Route>;
 
@@ -331,6 +363,10 @@ const openings: Record<string, [side: -1 | 1, before: number, after: number, lef
   khunjerab: [[1, 60, 110, 0.35], [-1, 60, 300, 0.35]],
   basho: [[1, 50, 130, 0.25]],
   kachura: [[-1, 60, 130, 0.25]],
+  chunda: [[1, 60, 150, 0.2]],
+  deosai: [[1, 90, 260, 0.3], [-1, 80, 200, 0.5]],
+  sarfaranga: [[-1, 80, 190, 0.25], [1, 80, 160, 0.4]],
+  shigar: [[1, 50, 180, 0.3]],
   airport: [[1, 70, 135, 0.2], [-1, 70, 135, 0.4]],
   skardu: [[-1, 60, 150, 0.2], [1, 80, 120, 0.5]],
   "fork-two": [[1, 40, 250, 0.4], [-1, 40, 250, 0.4]],

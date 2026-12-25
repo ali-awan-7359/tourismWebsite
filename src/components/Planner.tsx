@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { destinations, months, type Season } from "@/lib/places";
+import { allNearby } from "@/lib/nearby";
 import { whatsappLink } from "@/lib/site";
 import { useTrip } from "./Trip";
 
@@ -18,10 +19,16 @@ const ideas = [
     length: 2,
   },
   {
-    name: "The Skardu road to Khaplu",
-    places: ["basho", "kachura", "skardu", "khaplu"],
-    month: 8,
+    name: "Deosai and the cold desert",
+    places: ["skardu", "deosai", "sarfaranga", "shigar"],
+    month: 7,
     length: 1,
+  },
+  {
+    name: "The Skardu road to Khaplu",
+    places: ["basho", "kachura", "skardu", "shigar", "khaplu"],
+    month: 8,
+    length: 2,
   },
 ];
 
@@ -42,7 +49,8 @@ export default function Planner() {
   const [length, setLength] = useState<string | null>(null);
   const [people, setPeople] = useState(2);
 
-  const names = destinations
+  const extras = allNearby.filter((place) => chosen.includes(place.id));
+  const names = [...destinations, ...allNearby]
     .filter((place) => chosen.includes(place.id))
     .map((place) => place.name);
 
@@ -122,6 +130,12 @@ export default function Planner() {
                     </label>
                   ))}
                 </div>
+                <p className="mt-4 text-lg">
+                  {extras.length > 0 && <>Also in your trip: {extras.map((place) => place.name).join(", ")}. </>}
+                  <a href="#around" className="font-bold text-paint underline decoration-2 underline-offset-4 hover:text-white">
+                    {extras.length ? "Change these" : "See more places around Skardu"}
+                  </a>
+                </p>
               </fieldset>
 
               <fieldset>

@@ -146,7 +146,7 @@ export default function Places() {
           <Fragment key={place.id}>
             <Stop place={place} flip={index % 2 === 1} night={index === stops.length - 1} />
             {place.id === "fairy-meadows" && <div id="fork" data-keep className="mx-auto max-w-3xl"><Fork id="fork" /></div>}
-            {place.id === "skardu" && <div id="fork-two" data-keep className="mx-auto max-w-3xl"><Fork id="fork-two" /></div>}
+            {place.id === "shigar" && <div id="fork-two" data-keep className="mx-auto max-w-3xl"><Fork id="fork-two" /></div>}
           </Fragment>
         ))}
       </div>

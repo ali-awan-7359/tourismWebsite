@@ -273,7 +273,7 @@ export function createDrive(
     // Slide the picture sideways so the car is never hidden behind a card.
     let slideX = narrow ? 0 : -view.side * width * 0.2;
     // On a phone the card is below, so there the picture moves up instead.
-    let slideY = narrow ? Math.abs(view.side) * height * 0.13 : 0;
+    let slideY = narrow ? Math.abs(view.side) * height * 0.25 : 0;
 
     // The drive opens on the very shot in the hero picture, so that the picture
     // can dissolve into it, then the camera drops in behind the car.

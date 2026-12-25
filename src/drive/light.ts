@@ -39,14 +39,15 @@ const days: Record<RouteId, [string, number, Sky][]> = {
     ["hunza", -20, golden], ["passu", 30, sunset], ["passu", -60, dusk],
     ["khunjerab", 130, night], ["khunjerab", -40, midnight], ["khunjerab", -100, firstLight],
   ],
-  // Sunset over the Skardu dunes, night at the fork, first light at the end.
+  // Sunset over the Sarfaranga dunes, night at the fork, first light at the end.
   khaplu: [],
   kharmang: [],
 };
 days.khaplu = [
   ["raikot", 90, morning], ["fairy-meadows", 0, morning], ["fork", 0, hazy],
-  ["basho", 0, noon], ["kachura", 0, afternoon], ["airport", 0, golden],
-  ["skardu", 10, sunset], ["skardu", -90, dusk], ["fork-two", 40, night],
+  ["basho", 0, noon], ["kachura", 0, noon], ["chunda", 0, noon], ["airport", 0, afternoon],
+  ["skardu", 0, afternoon], ["deosai", 0, golden], ["sarfaranga", 10, sunset], ["shigar", 20, dusk],
+  ["fork-two", 40, night],
   ["khaplu", 150, midnight], ["khaplu", 35, { ...firstLight, night: 0.45, power: 1.8, haze: 0.0022 }],
   ["khaplu", -60, { ...firstLight, night: 0.2 }],
 ];
