@@ -34,7 +34,8 @@ The build downloads the fonts from Google, so it needs an internet connection.
 | Luqman's story | `src/components/LuqmanStory.tsx` |
 | Walk / Drive / Stay a while | `src/components/Days.tsx` |
 | Search title, description, share image | `src/app/layout.tsx` |
-| Ground colours and scenery at each stop | `src/lib/scenery.ts` |
+| Land, trees, buildings and time of day in the 3D drive | `src/drive/` |
+| Scenery on the flat map used without 3D | `src/lib/scenery.ts` |
 | Ready-made trip ideas | `ideas` in `src/components/Planner.tsx` |
 | Colours and shared styles | `src/app/globals.css` |
 
@@ -48,9 +49,11 @@ order listed. The road redraws itself to fit.
 - `photo` is optional. Put the file in `public/images` and give its real pixel
   width and height, because photos are never shown larger than that. Aim for
   1600px wide or more.
-- A new place also needs an entry with the same `id` in `src/lib/scenery.ts`.
-- The last place is always the night scene, and the river runs before the one
-  before it.
+- A new place also needs an entry with the same `id` in `biomes`
+  (`src/drive/land.ts`), a camera view in `src/drive/view.ts` and an entry in
+  `src/lib/scenery.ts`.
+- On the flat map the last place is always the night scene, and the river runs
+  before the one before it.
 - The sign in the hero lists the first four places.
 
 ## How the page fits together
@@ -61,10 +64,10 @@ order listed. The road redraws itself to fit.
 | --- | --- |
 | `Navigation` | Sticky top bar, with a full-screen menu on phones |
 | `Hero` | Title between two layers of the Passu photo, plus the highway sign |
-| `RoadWords` | "GO FURTHER" painted on the tarmac |
-| `Places` | The stops, with milestones and "Add to my trip" |
-| `Road` | Measures the stops, draws the road through them and drives the car on scroll |
-| `SceneryDefs` | Drawings of the trees, dunes, rocks and animals beside the road |
+| `Journey` | Chooses the 3D drive, or the flat map below |
+| `DriveScene` | The 3D drive: turns scrolling into a position on the road, and holds the stop cards |
+| `RoadWords`, `Places`, `Road` | The flat map, for browsers without WebGL 2 or with reduced motion on |
+| `SceneryDefs` | Drawings used on the flat map |
 | `Days` | What a trip involves, over the film |
 | `LuqmanStory` | About Luqman, with the current time in Skardu |
 | `Planner` | Builds the WhatsApp message |
@@ -72,6 +75,21 @@ order listed. The road redraws itself to fit.
 
 `Trip` holds the chosen places, so the stops and the planner stay in sync.
 Nothing is stored or sent by the site itself.
+
+### The 3D drive
+
+Everything is generated in code with three.js; there are no model files. It loads
+after the hero, draws only while on screen, and lowers its resolution if frames
+arrive late.
+
+| File in `src/drive` | What it does |
+| --- | --- |
+| `land.ts` | Shape of the road, valley, dunes, terraces and river |
+| `light.ts` | Sky, sun and haze from morning to night to dawn |
+| `view.ts` | Camera position along the road |
+| `world.ts` | Terrain, plants, animals, peaks, bridge and buildings |
+| `car.ts` | The Prado |
+| `index.ts` | Rendering, movement, weather |
 
 ### Hero images
 
@@ -82,5 +100,5 @@ when the link is shared.
 
 ## Built with
 
-Next.js 16, React 19, Tailwind CSS 4 and Motion. Type is Overpass, based on highway
+Next.js 16, React 19, Tailwind CSS 4, Motion and three.js. Type is Overpass, based on highway
 sign lettering, with Noto Nastaliq Urdu for the Urdu names.

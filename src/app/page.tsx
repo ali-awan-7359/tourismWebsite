@@ -1,11 +1,10 @@
 import Days from "@/components/Days";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
+import Journey from "@/components/Journey";
 import LuqmanStory from "@/components/LuqmanStory";
 import Navigation from "@/components/Navigation";
-import Places from "@/components/Places";
 import Planner from "@/components/Planner";
-import RoadWords from "@/components/RoadWords";
 import { TripProvider } from "@/components/Trip";
 import { siteUrl, socials, whatsappNumber } from "@/lib/site";
 
@@ -69,8 +68,7 @@ export default function Home() {
         <Navigation />
         <main>
           <Hero />
-          <RoadWords />
-          <Places />
+          <Journey />
           <Days />
           <LuqmanStory />
           <Planner />
