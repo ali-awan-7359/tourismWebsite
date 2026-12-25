@@ -1,31 +1,82 @@
 "use client";
 
-import { useRef } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { places } from "@/lib/places";
 import { useTrip } from "./Trip";
 
 const links = [
-  { label: "Places", href: "#places" },
-  { label: "What you'll do", href: "#days" },
-  { label: "Luqman", href: "#luqman" },
+  { label: "Places", id: "places" },
+  { label: "What you'll do", id: "days" },
+  { label: "Luqman", id: "luqman" },
 ];
+
+/** The section crossing the upper part of the screen, for the top bar. */
+function useCurrentSection() {
+  const [current, setCurrent] = useState("");
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setCurrent(entry.target.id);
+          else {
+            setCurrent((id) => (id === entry.target.id ? "" : id));
+          }
+        }
+      },
+      { rootMargin: "-30% 0px -69% 0px" },
+    );
+    [...links.map((link) => link.id), "plan"].forEach((id) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  return current;
+}
+
+function Brand() {
+  return (
+    <>
+      <svg viewBox="0 0 26 32" aria-hidden="true" className="h-8 w-auto">
+        <path d="M0 32V13a13 13 0 0 1 26 0v19Z" fill="#fff" />
+        <path d="M0 14v-1a13 13 0 0 1 26 0v1Z" className="fill-paint" />
+        <path d="m3 28 7-10 4 5 3-4 6 9Z" className="fill-tar" />
+      </svg>
+      <span className="pt-1 text-lg leading-none font-black tracking-tight">
+        Karakoram Trails
+      </span>
+    </>
+  );
+}
 
 export default function Navigation() {
   const menuRef = useRef<HTMLDialogElement>(null);
   const { chosen } = useTrip();
+  const current = useCurrentSection();
   const close = () => menuRef.current?.close();
+  const count = chosen.length > 0 && (
+    <span>
+      ({chosen.length}
+      <span className="sr-only"> places chosen</span>)
+    </span>
+  );
 
   return (
     <header className="gutter sticky top-0 z-50 flex h-15 items-center justify-between gap-4 bg-tar text-white">
-      <a href="#home" className="pt-1 text-lg font-black tracking-tight">
-        Karakoram Trails
+      <a href="#home" className="flex min-h-11 items-center gap-3">
+        <Brand />
       </a>
 
-      <nav aria-label="Main" className="flex items-center gap-8">
+      <nav aria-label="Main" className="flex h-full items-center gap-8">
         {links.map((link) => (
           <a
-            key={link.href}
-            href={link.href}
-            className="hidden pt-1 font-semibold decoration-paint decoration-3 underline-offset-8 hover:underline md:block"
+            key={link.id}
+            href={`#${link.id}`}
+            aria-current={current === link.id ? "location" : undefined}
+            className="hidden h-full items-center border-b-4 border-transparent pt-2 font-bold transition-colors hover:text-paint aria-[current]:border-paint md:flex"
           >
             {link.label}
           </a>
@@ -33,55 +84,98 @@ export default function Navigation() {
 
         <a
           href="#plan"
-          className="plate !hidden !min-h-11 bg-paint text-tar hover:bg-white xs:!inline-flex"
+          className="plate !hidden !min-h-11 bg-paint text-tar hover:bg-white md:!inline-flex"
         >
-          Plan a trip
-          {chosen.length > 0 && (
-            <span>
-              ({chosen.length}
-              <span className="sr-only"> places chosen</span>)
-            </span>
-          )}
+          Plan a trip {count}
         </a>
 
         <button
           type="button"
+          aria-haspopup="dialog"
           onClick={() => menuRef.current?.showModal()}
-          className="-mr-2 min-h-11 px-2 pt-1 font-bold md:hidden"
+          className="plate !min-h-11 bg-sign text-white shadow-[inset_0_0_0_2px_#fff] md:!hidden"
         >
           Menu
         </button>
       </nav>
 
       <dialog ref={menuRef} aria-label="Menu" className="menu">
-        <div className="gutter flex min-h-full flex-col pb-8">
-          <div className="flex h-15 items-center justify-between">
-            <span className="pt-1 text-lg font-black tracking-tight">
-              Karakoram Trails
-            </span>
+        <Image
+          src="/images/passu-cones.jpg"
+          alt=""
+          fill
+          sizes="100vh"
+          className="object-cover object-top"
+        />
+
+        <div className="relative flex min-h-full flex-col">
+          <div className="gutter sticky top-0 z-10 flex h-15 shrink-0 items-center justify-between bg-tar">
+            <a
+              href="#home"
+              onClick={close}
+              className="flex min-h-11 items-center gap-3"
+            >
+              <Brand />
+            </a>
             <button
               type="button"
               onClick={close}
-              className="-mr-2 min-h-11 px-2 pt-1 font-bold"
+              className="plate !min-h-11 bg-white text-tar"
             >
               Close
             </button>
           </div>
 
-          <ul className="mt-auto">
-            {[...links, { label: "Plan a trip", href: "#plan" }].map((link) => (
-              <li key={link.href} className="border-t-2 border-white/40">
+          <div className="signpost">
+            <nav aria-label="Menu" className="relative grid gap-3">
+              <div className="sign board px-6 pt-5 pb-4">
                 <a
-                  href={link.href}
+                  href="#places"
                   onClick={close}
-                  className="flex items-center justify-between pt-5 pb-3 text-4xl font-black tracking-tight"
+                  className="block text-3xl font-black tracking-tight"
                 >
-                  {link.label}
-                  <SignArrow />
+                  Places
                 </a>
-              </li>
-            ))}
-          </ul>
+                <ul className="menu-road mt-1">
+                  {places.map((place) => (
+                    <li key={place.id}>
+                      <a
+                        href={`#${place.id}`}
+                        onClick={close}
+                        className="flex min-h-11 items-center gap-3 pl-9 text-lg font-bold"
+                      >
+                        <span className="pt-1">{place.name}</span>
+                        <span className="ml-auto pt-1 text-base font-semibold whitespace-nowrap tabular-nums">
+                          {place.metres} m
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {links.slice(1).map((link) => (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  onClick={close}
+                  className="sign board flex min-h-16 items-center justify-between px-6 text-2xl font-black tracking-tight"
+                >
+                  <span className="pt-1">{link.label}</span>
+                  <SignArrow className="size-6 rotate-90" />
+                </a>
+              ))}
+
+              <a
+                href="#plan"
+                onClick={close}
+                className="board flex min-h-16 items-center justify-between rounded-[14px] bg-paint px-6 text-2xl font-black tracking-tight text-tar"
+              >
+                <span className="pt-1">Plan a trip {count}</span>
+                <SignArrow className="size-6 rotate-90" />
+              </a>
+            </nav>
+          </div>
         </div>
       </dialog>
     </header>

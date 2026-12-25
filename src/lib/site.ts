@@ -8,14 +8,17 @@ export const whatsappLink = (message: string) =>
 export const socials = [
   {
     name: "Instagram",
+    handle: "@karakoram_trails_by_luqman",
     href: "https://www.instagram.com/karakoram_trails_by_luqman",
   },
   {
     name: "Facebook",
+    handle: "KarakoramTrailsByLuqman",
     href: "https://www.facebook.com/KarakoramTrailsByLuqman",
   },
   {
     name: "YouTube",
+    handle: "@karakoramtrailsbyluqman",
     href: "https://youtube.com/@karakoramtrailsbyluqman",
   },
 ];
