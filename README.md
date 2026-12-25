@@ -168,7 +168,7 @@ out of the first view for the same reason.
 
 `opening-front.webp` is also behind the phone menu and the "Loading the road…" sign.
 
-`passu-cones.jpg` is the photo on the Passu stop and under the flat map. `og.jpg`
+`passu-cones.jpg` is the photo on the Passu stop and under the flat map. `share.jpg`
 (1200 × 630) is the image shown when the link is shared.
 
 ## Built with

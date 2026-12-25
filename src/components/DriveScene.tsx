@@ -58,6 +58,8 @@ const worldFor = (road: Road): RouteId =>
 function StopCard({ place, right }: { place: Place; right: boolean }) {
   const { chosen, toggle } = useTrip();
   const added = chosen.includes(place.id);
+  /** On phones the card starts small, to leave the view clear. */
+  const [open, setOpen] = useState(false);
 
   return (
     <article id={place.id} data-stop={place.id} className="stop">
@@ -69,12 +71,12 @@ function StopCard({ place, right }: { place: Place; right: boolean }) {
             width={place.photo.width}
             height={place.photo.height}
             sizes="(max-width: 767px) 92vw, 440px"
-            className="stop-photo"
+            className={`stop-photo ${open ? "" : "max-md:hidden"}`}
           />
         )}
-        <div className="p-6 md:p-7">
+        <div className="p-4 md:p-7">
           <div className="flex items-start justify-between gap-4">
-            <h3 className="text-4xl leading-[0.95] font-black tracking-tight md:text-5xl">
+            <h3 className="text-3xl leading-[0.95] font-black tracking-tight md:text-5xl">
               {place.name}
             </h3>
             <span
@@ -85,11 +87,11 @@ function StopCard({ place, right }: { place: Place; right: boolean }) {
               {place.urdu}
             </span>
           </div>
-          <p className="mt-2 font-bold text-sky">
+          <p className="mt-1 font-bold md:mt-2 md:text-sky">
             {place.region}, {place.metres} m
           </p>
-          <p className="mt-3">{place.description}</p>
-          <dl className="mt-3 space-y-2">
+          <p className="mt-2 leading-snug md:mt-3 md:leading-normal">{place.description}</p>
+          <dl id={`${place.id}-more`} className={`mt-3 space-y-2 ${open ? "" : "max-md:hidden"}`}>
             <div>
               <dt className="inline font-extrabold">When to come: </dt>
               <dd className="inline">{place.when}</dd>
@@ -99,7 +101,7 @@ function StopCard({ place, right }: { place: Place; right: boolean }) {
               <dd className="inline">{place.see}.</dd>
             </div>
           </dl>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 md:mt-5">
             {!place.landmark && <button
               type="button"
               aria-pressed={added}
@@ -113,6 +115,15 @@ function StopCard({ place, right }: { place: Place; right: boolean }) {
             >
               {added ? "Added to my trip" : "Add to my trip"}
             </button>}
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={`${place.id}-more`}
+              onClick={() => setOpen(!open)}
+              className="min-h-11 font-bold underline decoration-2 underline-offset-4 md:hidden"
+            >
+              {open ? "Show less" : "Tell me more"}
+            </button>
             {added && (
               <a
                 href="#plan"
@@ -377,9 +388,13 @@ export default function DriveScene({
               );
               return;
             }
-            const middle = rect.top + window.scrollY + rect.height / 2 - screen / 2;
+            // On phones a stop is reached with its card low on the screen, below the view.
+            const phone = window.innerWidth < 768;
+            const middle = phone
+              ? rect.top + window.scrollY - Math.max(80, screen - 352)
+              : rect.top + window.scrollY + rect.height / 2 - screen / 2;
             // Creep past while the card is being read, then get moving again.
-            const linger = rect.height * 0.22;
+            const linger = phone ? screen * 0.14 : rect.height * 0.22;
             if (biome) {
               route.push(
                 { y: middle - linger, z: biome.z + 7 },

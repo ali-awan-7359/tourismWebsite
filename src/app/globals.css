@@ -84,7 +84,7 @@ button {
 /* ---------- Hero ---------- */
 .hero {
   position: relative;
-  height: max(100vw, 100svh - 3.75rem);
+  height: max(100vw, 100lvh - 3.75rem);
   overflow: clip;
   background: var(--color-sky);
 }
@@ -93,7 +93,7 @@ button {
 main:has(.drive) .hero {
   position: sticky;
   z-index: 1;
-  top: min(100svh - 100vw, 3.75rem);
+  top: min(100lvh - 100vw, 3.75rem);
 }
 main:has(.drive) .hero-end {
   display: none;
@@ -138,15 +138,17 @@ main:has(.drive) .hero-end {
 /* ---------- The 3D drive ---------- */
 .drive {
   position: relative;
-  margin-top: calc(-100svh + 3.75rem);
+  margin-top: calc(-100lvh + 3.75rem);
   /* Links to the drive land just after the hero has dissolved. */
   scroll-margin-top: -95svh;
   background: var(--color-asphalt);
 }
+/* As tall as the screen with a phone's address bar tucked away (lvh), or a strip
+   below it would be left bare. The hero shares its height, as the two must line up. */
 .drive-stage {
   position: sticky;
   top: 3.75rem;
-  height: calc(100svh - 3.75rem);
+  height: calc(100lvh - 3.75rem);
   overflow: clip;
 }
 .drive-standin {
@@ -174,7 +176,7 @@ main:has(.drive) .hero-end {
 }
 .drive-content {
   position: relative;
-  margin-top: calc(-100svh + 3.75rem);
+  margin-top: calc(-100lvh + 3.75rem);
   pointer-events: none;
 }
 .drive-content > * > * {
@@ -277,6 +279,21 @@ main:has(.drive) .hero-end {
   background: #fff;
   color: var(--color-tar);
   box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.45);
+}
+/* On phones the cards are clear enough to see the road through, and links to a
+   stop land with its card low on the screen. */
+@media (max-width: 47.99rem) {
+  .stop {
+    scroll-margin-top: max(0px, 100svh - 27rem);
+    padding-inline: 0.75rem;
+  }
+  .stop-card {
+    background: rgb(255 255 255 / 0.62);
+    box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.4);
+  }
+  .drive .sign {
+    background: rgb(7 92 54 / 0.78);
+  }
 }
 .stop-photo {
   width: 100%;

@@ -272,7 +272,8 @@ export function createDrive(
     let focal = lens(height, fov);
     // Slide the picture sideways so the car is never hidden behind a card.
     let slideX = narrow ? 0 : -view.side * width * 0.2;
-    let slideY = 0;
+    // On a phone the card is below, so there the picture moves up instead.
+    let slideY = narrow ? Math.abs(view.side) * height * 0.13 : 0;
 
     // The drive opens on the very shot in the hero picture, so that the picture
     // can dissolve into it, then the camera drops in behind the car.
@@ -286,7 +287,7 @@ export function createDrive(
       focal = lerp(lens(side, heroFov), focal, swoop);
       slideX *= swoop;
       // The picture is a square resting on the bottom of the screen.
-      slideY = lerp(side / 2 - height / 2, 0, swoop);
+      slideY = lerp(side / 2 - height / 2, slideY, swoop);
     }
     camera.position.copy(eye);
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / 2 / focal));

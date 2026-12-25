@@ -89,10 +89,10 @@ export const metadata: Metadata = {
       "Explore the mountains, valleys and cultures of northern Pakistan with Karakoram Trails by Luqman.",
     images: [
       {
-        url: "/images/og.jpg",
+        url: "/images/share.jpg",
         width: 1200,
         height: 630,
-        alt: "Passu Cones in the Karakoram Mountains of northern Pakistan",
+        alt: "Nanga Parbat above a pine forest, under the word Karakoram",
       },
     ],
   },
@@ -102,7 +102,7 @@ export const metadata: Metadata = {
     title: "Karakoram Trails by Luqman | Explore Northern Pakistan",
     description:
       "Explore the mountains, valleys and cultures of northern Pakistan with Karakoram Trails by Luqman.",
-    images: ["/images/og.jpg"],
+    images: ["/images/share.jpg"],
   },
 
   robots: {
