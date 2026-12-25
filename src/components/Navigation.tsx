@@ -2,13 +2,18 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { places } from "@/lib/places";
+import { destinations, type Leg } from "@/lib/places";
 import { useTrip } from "./Trip";
 
 const links = [
-  { label: "Places", id: "places" },
+  { label: "The drive", id: "places" },
   { label: "What you'll do", id: "days" },
   { label: "Luqman", id: "luqman" },
+];
+
+const roads: { name: string; legs: Leg[] }[] = [
+  { name: "Karakoram Highway", legs: ["start", "north"] },
+  { name: "Skardu road", legs: ["south", "khaplu", "kharmang"] },
 ];
 
 /** The section crossing the upper part of the screen, for the top bar. */
@@ -101,7 +106,7 @@ export default function Navigation() {
 
       <dialog ref={menuRef} aria-label="Menu" className="menu">
         <Image
-          src="/images/hero-front.webp"
+          src="/images/opening-front.webp"
           alt=""
           fill
           sizes="100vh"
@@ -134,15 +139,16 @@ export default function Navigation() {
                   onClick={close}
                   className="block text-3xl font-black tracking-tight"
                 >
-                  Places
+                  Drive the road
                 </a>
-                <ul className="menu-road mt-1">
-                  {places.map((place) => (
+                {roads.map((road) => (
+                <ul key={road.name} aria-label={road.name} className="menu-road mt-2">
+                  {destinations.filter((place) => road.legs.includes(place.leg)).map((place) => (
                     <li key={place.id}>
                       <a
                         href={`#${place.id}`}
                         onClick={close}
-                        className="flex min-h-11 items-center gap-3 pl-9 text-lg font-bold"
+                        className="flex min-h-10 items-center gap-3 pl-9 text-lg font-bold"
                       >
                         <span className="pt-1">{place.name}</span>
                         <span className="ml-auto pt-1 text-base font-semibold whitespace-nowrap tabular-nums">
@@ -152,6 +158,7 @@ export default function Navigation() {
                     </li>
                   ))}
                 </ul>
+                ))}
               </div>
 
               {links.slice(1).map((link) => (

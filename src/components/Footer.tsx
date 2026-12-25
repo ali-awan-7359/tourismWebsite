@@ -58,6 +58,17 @@ export default function Footer() {
         <div className="mt-20 flex flex-wrap justify-between gap-x-8 gap-y-2 border-t-4 border-dashed border-white/70 pt-6">
           <p>© {new Date().getFullYear()} Karakoram Trails by Luqman</p>
           <p>Skardu, Gilgit-Baltistan, Pakistan</p>
+          <p>
+            Mountain shapes from{" "}
+            <a
+              href="https://registry.opendata.aws/terrain-tiles/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4"
+            >
+              Terrain Tiles
+            </a>
+          </p>
         </div>
       </div>
     </footer>

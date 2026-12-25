@@ -66,6 +66,8 @@ export default function Home() {
       <TripProvider>
         <Navigation />
         <main>
+          {/* The hero is sticky, so links to the top need something that isn't. */}
+          <div id="home" />
           <Hero />
           <Journey />
           <LuqmanStory />

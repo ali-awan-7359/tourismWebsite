@@ -42,6 +42,42 @@ export const terrains: Record<string, Terrain> = {
       { id: "scrub", weight: 4, radius: 12, max: 16 },
     ],
   },
+  basho: {
+    ground: "#b4d07e",
+    things: [
+      { id: "pine", weight: 12, radius: 30 },
+      { id: "goat", weight: 3, radius: 14, max: 10 },
+      { id: "boulder", weight: 1, radius: 18, max: 12 },
+    ],
+  },
+  kachura: {
+    ground: "#dcdc9f",
+    things: [
+      { id: "blossom-white", weight: 3, radius: 34 },
+      { id: "pine", weight: 5, radius: 30 },
+    ],
+  },
+  airport: {
+    ground: "#e9d9b8",
+    things: [
+      { id: "scrub", weight: 5, radius: 12, max: 20 },
+      { id: "boulder", weight: 3, radius: 18, max: 12 },
+    ],
+  },
+  khaplu: {
+    ground: "#13233c",
+    things: [
+      { id: "pine", weight: 6, radius: 30 },
+      { id: "boulder", weight: 2, radius: 18, max: 12 },
+    ],
+  },
+  kharmang: {
+    ground: "#13233c",
+    things: [
+      { id: "pine", weight: 6, radius: 30 },
+      { id: "boulder", weight: 4, radius: 18, max: 20 },
+    ],
+  },
   khunjerab: {
     ground: "#101c38",
     things: [

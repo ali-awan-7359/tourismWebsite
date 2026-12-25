@@ -1,5 +1,5 @@
 import { Color } from "three";
-import { clamp, lerp } from "./land";
+import { END, FINISH, clamp, lerp, routeId, stopAt, type RouteId } from "./land";
 
 type Hour = {
   z: number;
@@ -15,21 +15,57 @@ type Hour = {
   haze: number;
 };
 
-/** Morning at Skardu, sunset on the Passu Cones, night on the pass, then sunrise beyond it. */
-const hours: Hour[] = [
-  { z: 30, top: "#1c62b8", horizon: "#b5dcf2", sun: "#fff0d2", power: 3.3, fill: 1.25, from: [-0.6, 0.62, 0.35], night: 0, haze: 0.0023 },
-  { z: -330, top: "#1c62b8", horizon: "#bfe0f0", sun: "#fff3da", power: 3.4, fill: 1.25, from: [-0.6, 0.65, 0.35], night: 0, haze: 0.0023 },
-  { z: -560, top: "#1a63bd", horizon: "#c8e4ef", sun: "#fff6e2", power: 3.5, fill: 1.3, from: [0.55, 0.75, 0.4], night: 0, haze: 0.0022 },
-  { z: -820, top: "#3a78bd", horizon: "#f8dcb4", sun: "#ffdca0", power: 3.5, fill: 1.15, from: [0.75, 0.42, 0.5], night: 0, haze: 0.0024 },
-  { z: -1040, top: "#3f4f96", horizon: "#ffb07a", sun: "#ffa766", power: 4.0, fill: 1.15, from: [0.72, 0.24, 0.66], night: 0.05, haze: 0.0024 },
-  { z: -1130, top: "#2b2f70", horizon: "#e0637a", sun: "#ff7a55", power: 2.6, fill: 0.8, from: [0.75, 0.16, 0.64], night: 0.4, haze: 0.0028 },
-  { z: -1230, top: "#0b1130", horizon: "#2c3568", sun: "#9db8ff", power: 0.9, fill: 0.55, from: [-0.45, 0.6, 0.4], night: 1, haze: 0.0036 },
-  { z: -1400, top: "#070c24", horizon: "#1d2a58", sun: "#9db8ff", power: 1.0, fill: 0.55, from: [-0.45, 0.6, 0.4], night: 1, haze: 0.0036 },
-  { z: -1460, top: "#3b5aa6", horizon: "#ffbe98", sun: "#ffc39a", power: 2.0, fill: 0.9, from: [-0.5, 0.22, -0.8], night: 0.25, haze: 0.0026 },
-  { z: -1520, top: "#2f55b0", horizon: "#ffb487", sun: "#ffc792", power: 2.9, fill: 1.0, from: [-0.3, 0.2, -0.93], night: 0.05, haze: 0.002 },
-  { z: -1600, top: "#1a59c0", horizon: "#ffd3b4", sun: "#ffdcab", power: 3.6, fill: 1.2, from: [-0.42, 0.3, -0.85], night: 0, haze: 0.0014 },
-  { z: -1720, top: "#0a47b4", horizon: "#9fd3f5", sun: "#ffedcb", power: 4.2, fill: 1.3, from: [-0.6, 0.42, -0.68], night: 0, haze: 0.0011 },
+type Sky = Omit<Hour, "z">;
+const sky = (top: string, horizon: string, sun: string, power: number, fill: number, from: Sky["from"], night: number, haze: number): Sky =>
+  ({ top, horizon, sun, power, fill, from, night, haze });
+
+const morning = sky("#0f55b4", "#b5dcf2", "#fff0d2", 3.5, 1.25, [0.72, 0.56, 0.5], 0, 0.0023);
+const noon = sky("#1a63bd", "#c8e4ef", "#fff6e2", 3.5, 1.3, [0.55, 0.75, 0.4], 0, 0.0022);
+/** Hides the far land at a fork, where the two roads start to differ. */
+const hazy: Sky = { ...noon, haze: 0.0027 };
+const afternoon = sky("#2a70bd", "#dfe8e2", "#fff0cf", 3.6, 1.25, [0.68, 0.56, 0.46], 0, 0.0021);
+const golden = sky("#3a78bd", "#f8dcb4", "#ffdca0", 3.5, 1.15, [0.75, 0.42, 0.5], 0, 0.0024);
+const sunset = sky("#3f4f96", "#ffb07a", "#ffa766", 4, 1.15, [0.72, 0.24, 0.66], 0.05, 0.0024);
+const dusk = sky("#2b2f70", "#e0637a", "#ff7a55", 2.6, 0.8, [0.75, 0.16, 0.64], 0.4, 0.0028);
+const night = sky("#0b1130", "#2c3568", "#9db8ff", 0.9, 0.55, [-0.45, 0.6, 0.4], 1, 0.0036);
+const midnight = sky("#070c24", "#1d2a58", "#9db8ff", 1, 0.55, [-0.45, 0.6, 0.4], 1, 0.0036);
+const firstLight = sky("#3b5aa6", "#ffbe98", "#ffc39a", 2, 0.9, [-0.5, 0.22, -0.8], 0.25, 0.0026);
+
+/** Time of day at each stop, by metres before (+) or after (-) it. */
+const days: Record<RouteId, [string, number, Sky][]> = {
+  // Morning below Nanga Parbat, sunset on the Passu Cones, night on the pass.
+  north: [
+    ["raikot", 90, morning], ["fairy-meadows", 0, morning], ["fork", 0, hazy],
+    ["hunza", -20, golden], ["passu", 30, sunset], ["passu", -60, dusk],
+    ["khunjerab", 130, night], ["khunjerab", -40, midnight], ["khunjerab", -100, firstLight],
+  ],
+  // Sunset over the Skardu dunes, night at the fork, first light at the end.
+  khaplu: [],
+  kharmang: [],
+};
+days.khaplu = [
+  ["raikot", 90, morning], ["fairy-meadows", 0, morning], ["fork", 0, hazy],
+  ["basho", 0, noon], ["kachura", 0, afternoon], ["airport", 0, golden],
+  ["skardu", 10, sunset], ["skardu", -90, dusk], ["fork-two", 40, night],
+  ["khaplu", 150, midnight], ["khaplu", 35, { ...firstLight, night: 0.45, power: 1.8, haze: 0.0022 }],
+  ["khaplu", -60, { ...firstLight, night: 0.2 }],
 ];
+days.kharmang = days.khaplu.map(([id, along, hour]) => [id === "khaplu" ? "kharmang" : id, along, hour]);
+
+let hours: Hour[] = [];
+let ready = "";
+
+/** Lays the day out along the road, then ends it with a sunrise. */
+function prepare() {
+  if (ready === routeId) return;
+  ready = routeId;
+  hours = [
+    ...days[routeId].map(([id, along, hour]) => ({ z: stopAt(id)! + along, ...hour })),
+    { z: END - 20, ...sky("#2f55b0", "#ffb487", "#ffc792", 2.9, 1, [-0.3, 0.2, -0.93], 0.05, 0.002) },
+    { z: END - 100, ...sky("#1a59c0", "#ffd3b4", "#ffdcab", 3.6, 1.2, [-0.42, 0.3, -0.85], 0, 0.0014) },
+    { z: FINISH, ...sky("#0a47b4", "#9fd3f5", "#ffedcb", 4.2, 1.3, [-0.6, 0.42, -0.68], 0, 0.0011) },
+  ];
+}
 
 const mix = (a: string, b: string, t: number, out: Color) =>
   out.set(a).lerp(scratch.set(b), t);
@@ -49,6 +85,7 @@ export const createLight = () => ({
 });
 
 export function lightAt(z: number, out: Light) {
+  prepare();
   let next = hours.findIndex((hour) => hour.z <= z);
   if (next === -1) next = hours.length - 1;
   const b = hours[next];

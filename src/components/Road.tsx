@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { places } from "@/lib/places";
+import type { Place } from "@/lib/places";
 import { scatter, terrains } from "@/lib/scenery";
 import SceneryDefs from "./SceneryDefs";
-
-const altitudes = places.map((place) => Number(place.metres.replace(",", "")));
 
 /**
  * Draws a road behind its parent section. It narrows from the full-width tarmac
@@ -13,7 +11,7 @@ const altitudes = places.map((place) => Number(place.metres.replace(",", "")));
  * drives along it as the page scrolls. The land around it changes with each stop,
  * from day at the first to night at the last and dawn at the bottom edge.
  */
-export default function Road() {
+export default function Road({ stops }: { stops: Place[] }) {
   const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
@@ -109,13 +107,13 @@ export default function Road() {
 
       heights = lanes.map((lane, index) => ({
         y: (lane.top + lane.bottom) / 2,
-        metres: altitudes[index],
+        metres: Number(stops[index].metres.replace(",", "")),
       }));
 
       // Ground colour, blending across the gaps between stops.
       const colours: [number, string][] = [];
       lanes.forEach((lane, index) => {
-        const { ground } = terrains[places[index].id];
+        const { ground } = terrains[stops[index].id];
         colours.push([lane.top, ground], [lane.bottom, ground]);
       });
       const passu = lanes[lanes.length - 2];
@@ -205,7 +203,7 @@ export default function Road() {
         width,
         keepClear,
         zones: lanes.map((lane, index) => ({
-          id: places[index].id,
+          id: stops[index].id,
           top: index ? (lanes[index - 1].bottom + lane.top) / 2 : 0,
           bottom: lanes[index + 1]
             ? (lane.bottom + lanes[index + 1].top) / 2
@@ -295,7 +293,7 @@ export default function Road() {
       window.removeEventListener("scroll", schedule);
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [stops]);
 
   return (
     <svg

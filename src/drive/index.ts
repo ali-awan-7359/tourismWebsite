@@ -1,9 +1,10 @@
 import * as THREE from "three";
+import { air, skyColour } from "./air";
 import { createCar } from "./car";
-import { END, FINISH, START, biomes, clamp, headingAt, heightAt, lerp, roadX, roadY, smooth } from "./land";
+import { END, FINISH, START, biomes, clamp, forks, headingAt, heightAt, lerp, otherRoad, roadX, roadY, routeId, setRoute, smooth, stopAt, type RouteId } from "./land";
 import { createLight, lightAt } from "./light";
 import { viewAt } from "./view";
-import { createWorld } from "./world";
+import { buildWorld, createWorld, type World } from "./world";
 
 export type Stop = { id: string; urdu: string; metres: string };
 
@@ -57,19 +58,12 @@ function createWeather() {
 }
 
 function createSky() {
-  const uniforms = {
-    top: { value: new THREE.Color() },
-    horizon: { value: new THREE.Color() },
-    sun: { value: new THREE.Color() },
-    from: { value: new THREE.Vector3(0, 1, 0) },
-    night: { value: 0 },
-  };
   const mesh = new THREE.Mesh(
     new THREE.SphereGeometry(1400, 32, 20),
     new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
-      uniforms,
+      uniforms: air,
       vertexShader: `
         varying vec3 dir;
         void main() {
@@ -77,37 +71,47 @@ function createSky() {
           gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }`,
       fragmentShader: `
-        uniform vec3 top, horizon, sun, from;
-        uniform float night;
+        ${skyColour}
         varying vec3 dir;
         float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
         void main() {
           vec3 d = normalize(dir);
           float h = clamp(d.y, 0.0, 1.0);
-          vec3 c = mix(horizon, top, pow(smoothstep(0.0, 0.62, h), 0.72));
+          vec3 c = skyColour(d);
           float s = max(dot(d, normalize(from)), 0.0);
           float disc = mix(smoothstep(0.9992, 0.9996, s), smoothstep(0.9988, 0.9991, s), night);
-          c += sun * (disc * 1.6 + pow(s, 90.0) * 0.35 + pow(s, 9.0) * 0.16) * mix(1.0, 0.55, night);
+          c += sun * disc * 1.6 * mix(1.0, 0.55, night);
           vec3 cell = floor(d * 190.0);
           float star = step(0.9972, hash(cell));
           float dot_ = 1.0 - smoothstep(0.12, 0.42, length(fract(d * 190.0) - 0.5));
           c += star * dot_ * night * smoothstep(0.02, 0.3, h) * (0.5 + hash(cell + 3.0));
           gl_FragColor = vec4(c, 1.0);
-          #include <tonemapping_fragment>
+          // Left out of the tone mapping, as fog is, so that far land melts into it.
           #include <colorspace_fragment>
         }`,
     }),
   );
   mesh.frustumCulled = false;
   mesh.renderOrder = -1;
-  return { mesh, uniforms };
+  return mesh;
 }
+
+/** The camera that took the hero picture, measured from the car. */
+const heroEye = new THREE.Vector3(0, 6.5, 27);
+const heroLook = new THREE.Vector3(-0.139, 0.075, -0.99).normalize();
+const heroFov = 40;
+/** Focal length in pixels for a picture this many pixels high. */
+const lens = (pixels: number, fov: number) => pixels / 2 / Math.tan(THREE.MathUtils.degToRad(fov / 2));
 
 export type Drive = {
   /** Where the car should be, how far the opening shot has played, card side. */
   aim: (z: number, opening: number) => void;
   /** Compiles and uploads everything ahead of time, out of sight. */
   warm: () => Promise<void>;
+  /** Starts building another road out of sight, a little in each frame. */
+  prepare: (route: RouteId) => void;
+  /** Changes road. `still` is handed the last picture of the old one. */
+  take: (route: RouteId, still: (picture: HTMLCanvasElement) => void) => void;
   resize: () => void;
   /** What the graphics chip says about itself, for the check panel. */
   describe: () => string;
@@ -120,7 +124,8 @@ export function createDrive(
   options: {
     fonts: { sans: string; urdu: string };
     stops: Stop[];
-    onMove: (z: number) => void;
+    route: RouteId;
+    onMove: (z: number, opening: number) => void;
     onReady: () => void;
   },
 ): Drive {
@@ -152,7 +157,8 @@ export function createDrive(
   const fog = new THREE.FogExp2("#ffffff", 0.0023);
   scene.fog = fog;
   const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 1600);
-  const world = createWorld(options.fonts, options.stops);
+  setRoute(options.route);
+  let world = createWorld(options.fonts, options.stops);
   const { car, roll, lights } = createCar();
   car.scale.setScalar(1.12);
   const sky = createSky();
@@ -165,21 +171,19 @@ export function createDrive(
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.35;
   const fill = new THREE.HemisphereLight("#fff", "#8a7a66", 1);
-  scene.add(world.group, car, sky.mesh, weather.points, sun, sun.target, fill);
+  scene.add(world.group, car, sky, weather.points, sun, sun.target, fill);
 
   const light = createLight();
   const ground = new THREE.Color("#8a7a66");
   const from = new THREE.Vector3();
   const eye = new THREE.Vector3();
   const look = new THREE.Vector3();
-  const above = new THREE.Vector3();
-  const aboveLook = new THREE.Vector3();
-  const seat = new THREE.Vector3();
-  const waves = world.water.geometry.attributes.position;
+  const start = new THREE.Vector3();
+  const startLook = new THREE.Vector3();
 
   let width = 1;
   let height = 1;
-  let target = { z: START + 10, opening: 0 };
+  let target = { z: START + 14, opening: 0 };
   let z = target.z;
   let opening = 0;
   let speed = 0;
@@ -209,8 +213,9 @@ export function createDrive(
     last = now;
     clock += gap;
 
-    // If frames keep arriving late, render fewer pixels.
-    if (ready && ++frames > 20) {
+    // If frames keep arriving late, render fewer pixels. Building the spare road
+    // makes a few late by itself, so those don't count.
+    if (ready && !busy() && ++frames > 20) {
       slow = lerp(slow, gap, 0.04);
       if (slow > 0.026 && ratio > 0.8) {
         ratio = Math.max(0.8, ratio * 0.82);
@@ -222,8 +227,10 @@ export function createDrive(
 
     // The car pulls away, coasts and brakes instead of sticking to the scrollbar.
     const before = z;
-    z = Math.abs(target.z - z) > 260 ? target.z : lerp(z, target.z, 1 - Math.exp(-gap * 4.2));
-    opening = lerp(opening, target.opening, 1 - Math.exp(-gap * 5));
+    // A long jump, such as a menu link, goes straight there, camera and all.
+    const jump = Math.abs(target.z - z) > 420;
+    z = jump ? target.z : lerp(z, target.z, 1 - Math.exp(-gap * 4.2));
+    opening = jump ? target.opening : lerp(opening, target.opening, 1 - Math.exp(-gap * (target.opening ? 2.6 : 4.5)));
     const pace = (before - z) / gap;
     const braking = clamp((speed - pace) * 0.03);
     speed = lerp(speed, pace, 0.12);
@@ -233,7 +240,7 @@ export function createDrive(
     steer = lerp(steer, heading, 0.2);
     const x = roadX(z);
     const y = roadY(z) + 0.05;
-    car.position.set(x + 1.7 * smooth(-10, -70, z), y, z);
+    car.position.set(x + 1.7, y, z);
     car.rotation.set(
       Math.atan((roadY(z - 2) - roadY(z + 2)) / 4),
       steer,
@@ -254,33 +261,37 @@ export function createDrive(
       heightAt(eye.x, eye.z) + 2.2,
     );
     const front = z - view.ahead;
-    look.set(lerp(x, roadX(front), 0.7), lerp(y, roadY(front), 0.6) + view.lift, front);
+    // Waiting at a fork, look between the roads; then turn to follow ours.
+    const undecided = forks.reduce((most, fork) => Math.max(most, smooth(fork.z - 80, fork.z - 5, z) * smooth(fork.z + 120, fork.z + 60, z)), 0);
+    const lead = roadX(front) + ((otherRoad(front) ?? 0) / 2) * undecided;
+    look.set(lerp(x, lead, 0.7), lerp(y, roadY(front), 0.6) + view.lift, front);
 
-    // Opening shot: straight down at the painted words, then swoop in behind.
-    const swoop = smooth(0, 1, opening);
-    if (swoop < 0.999) {
-      above.set(0, narrow ? 31 : 17.5, 2.6 - opening * 26);
-      aboveLook.set(0, 0, above.z - 0.02 - swoop * 10);
-      const rise = Math.sin(swoop * Math.PI) * 7;
-      eye.lerpVectors(above, seat.copy(eye), swoop);
-      eye.y += rise;
-      look.lerpVectors(aboveLook, look, swoop ** 0.8);
-      camera.up.set(0, Math.max(0.0001, swoop), -(1 - swoop)).normalize();
-    } else {
-      camera.up.set(0, 1, 0);
-    }
-    camera.position.copy(eye);
     // Tall phone screens need a wider lens to keep both road edges in view, and
     // wide screens need one to keep the car in the last, climbing shot.
-    camera.fov = narrow ? 62 : lerp(50, 64, smooth(-1490, -1600, z));
-    camera.updateProjectionMatrix();
-    camera.lookAt(look);
+    const fov = narrow ? 62 : lerp(50, 64, smooth(END + 10, END - 100, z));
+    let focal = lens(height, fov);
     // Slide the picture sideways so the car is never hidden behind a card.
-    if (!narrow) {
-      camera.setViewOffset(width, height, -view.side * width * 0.2, 0, width, height);
-    } else {
-      camera.clearViewOffset();
+    let slideX = narrow ? 0 : -view.side * width * 0.2;
+    let slideY = 0;
+
+    // The drive opens on the very shot in the hero picture, so that the picture
+    // can dissolve into it, then the camera drops in behind the car.
+    const swoop = smooth(0, 1, opening);
+    if (swoop < 0.999) {
+      const side = Math.max(window.innerWidth, height);
+      start.copy(car.position).add(heroEye);
+      startLook.copy(start).addScaledVector(heroLook, 34);
+      eye.lerpVectors(start, eye, swoop);
+      look.lerpVectors(startLook, look, swoop);
+      focal = lerp(lens(side, heroFov), focal, swoop);
+      slideX *= swoop;
+      // The picture is a square resting on the bottom of the screen.
+      slideY = lerp(side / 2 - height / 2, 0, swoop);
     }
+    camera.position.copy(eye);
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / 2 / focal));
+    camera.lookAt(look);
+    camera.setViewOffset(width, height, slideX, slideY, width, height);
 
     lightAt(z, light);
     from.fromArray(light.from).normalize();
@@ -293,14 +304,14 @@ export function createDrive(
     fill.intensity = light.fill * (1 + light.night * 0.5);
     fog.color.copy(light.horizon);
     fog.density = light.haze;
-    sky.uniforms.top.value.copy(light.top);
-    sky.uniforms.horizon.value.copy(light.horizon);
-    sky.uniforms.sun.value.copy(light.sun);
-    sky.uniforms.from.value.copy(from);
-    sky.uniforms.night.value = light.night;
-    sky.mesh.position.copy(camera.position);
+    air.top.value.copy(light.top);
+    air.horizon.value.copy(light.horizon);
+    air.sun.value.copy(light.sun);
+    air.from.value.copy(from);
+    air.night.value = light.night;
+    sky.position.copy(camera.position);
     world.clouds.material.color.copy(light.horizon).lerp(light.sun, 0.55);
-    world.clouds.material.opacity = 0.75 - light.night * 0.55;
+    world.clouds.material.opacity = (0.75 - light.night * 0.55) * swoop;
     for (const cloud of world.clouds.group.children) {
       cloud.position.x += cloud.userData.drift * gap;
       if (cloud.position.x > 330) cloud.position.x = -330;
@@ -308,11 +319,16 @@ export function createDrive(
     const lamps = smooth(0.1, 0.6, light.night);
     lights(lamps, braking);
     for (const pane of world.windows) pane.emissiveIntensity = 0.25 + lamps * 3;
-    world.sign.emissiveIntensity = lamps * 0.75;
+    if (world.sign) world.sign.emissiveIntensity = lamps * 0.75;
+    world.move(z, clock);
 
     // Weather by stop: blossom petals in Hunza, snow on the pass.
-    const petals = smooth(-690, -760, z) * smooth(-900, -850, z);
-    const snow = smooth(-1180, -1290, z) * smooth(-1490, -1440, z);
+    const near = (id: string, before: number, full: number, fade: number, after: number) => {
+      const stop = stopAt(id);
+      return stop === undefined ? 0 : smooth(stop + before, stop + full, z) * smooth(stop - after, stop - fade, z);
+    };
+    const petals = near("hunza", 110, 40, 50, 100);
+    const snow = near("khunjerab", 180, 70, 80, 130);
     weather.points.visible = petals + snow > 0.01;
     if (weather.points.visible) {
       const isSnow = snow > petals;
@@ -325,6 +341,7 @@ export function createDrive(
     }
 
     if (Math.abs(z - world.water.position.z) < 260) {
+      const waves = world.water.geometry.attributes.position;
       for (let i = 0; i < waves.count; i++) {
         waves.setY(i, Math.sin(waves.getX(i) * 0.33 - clock * 3) * 0.16 + Math.sin(waves.getZ(i) * 0.7 + clock * 2 + i) * 0.12);
       }
@@ -332,12 +349,103 @@ export function createDrive(
     }
 
     renderer.render(scene, camera);
-    options.onMove(z);
+    if (ready) potter();
+    options.onMove(z, opening);
     if (!ready) {
       ready = true;
       options.onReady();
     }
   };
+
+  /** Compiles everything, then draws one tiny frame with nothing skipped. */
+  const prime = async () => {
+    await renderer.compileAsync(scene, camera);
+    if (stopped) return;
+    const culled: THREE.Object3D[] = [];
+    scene.traverse((item) => {
+      if (item.frustumCulled) culled.push(item);
+      item.frustumCulled = false;
+    });
+    weather.points.visible = true;
+    renderer.setPixelRatio(1);
+    renderer.setSize(64, 40, false);
+    renderer.render(scene, camera);
+    for (const item of culled) item.frustumCulled = true;
+    // Ready the little programs that upload() uses, too.
+    const meshes: THREE.Object3D[] = [];
+    world.group.traverse((item) => {
+      if (item instanceof THREE.Mesh) meshes.push(item);
+    });
+    upload(meshes);
+    resize();
+    if (refused) throw new Error(`The graphics chip refused a shader: ${refused}`);
+  };
+
+  /** Another road, being built or ready to swap in. */
+  type Spare = { route: RouteId; steps?: ReturnType<typeof buildWorld>; world?: World; waiting: THREE.Object3D[] };
+  let spare: Spare | undefined;
+  let previous = options.route;
+  const drop = () => {
+    if (spare?.world) scrap(spare.world.group);
+    spare = undefined;
+  };
+  const step = (next: Spare) => {
+    const made = next.steps!.next();
+    if (!made.done) return;
+    next.world = made.value;
+    next.world.group.traverse((item) => {
+      if (item instanceof THREE.Mesh) next.waiting.push(item);
+    });
+  };
+
+  /** Sends finished shapes to the graphics chip through a one-pixel picture. */
+  const pixel = new THREE.WebGLRenderTarget(1, 1);
+  const loading = new THREE.Scene();
+  loading.overrideMaterial = new THREE.MeshBasicMaterial();
+  const upload = (items: THREE.Object3D[]) => {
+    // Listed rather than added, so that nothing leaves the world it belongs to.
+    loading.children = items;
+    const culled = items.map((item) => item.frustumCulled);
+    for (const item of items) {
+      item.frustumCulled = false;
+      const { map } = (item as THREE.Mesh).material as THREE.MeshStandardMaterial;
+      if (map) renderer.initTexture(map);
+    }
+    renderer.setRenderTarget(pixel);
+    renderer.render(loading, camera);
+    renderer.setRenderTarget(null);
+    items.forEach((item, i) => (item.frustumCulled = culled[i]));
+    loading.children = [];
+  };
+
+  const busy = () => Boolean(spare && (!spare.world || spare.waiting.length));
+
+  /** A few milliseconds' work on the spare road, between frames. */
+  const potter = () => {
+    if (!spare || !busy()) return;
+    const until = performance.now() + 5;
+    if (!spare.world) {
+      const here = routeId;
+      setRoute(spare.route);
+      while (!spare.world && performance.now() < until) step(spare);
+      setRoute(here);
+      if (spare.world) void renderer.compileAsync((spare.world as World).group, camera, scene);
+      return;
+    }
+    while (spare.waiting.length && performance.now() < until) upload(spare.waiting.splice(0, 6));
+  };
+
+  const scrap = (root: THREE.Object3D) =>
+    root.traverse((item) => {
+      if (item instanceof THREE.Mesh || item instanceof THREE.Points || item instanceof THREE.Line || item instanceof THREE.Sprite) {
+        item.geometry.dispose();
+        if (item instanceof THREE.InstancedMesh) item.dispose();
+        for (const material of [item.material].flat()) {
+          (material as THREE.MeshStandardMaterial).map?.dispose();
+          material.dispose();
+        }
+      }
+    });
 
   resize();
 
@@ -345,22 +453,35 @@ export function createDrive(
     aim(nextZ, nextOpening) {
       target = { z: clamp(nextZ, FINISH, START + 14), opening: clamp(nextOpening) };
     },
-    async warm() {
-      await renderer.compileAsync(scene, camera);
-      if (stopped) return;
-      // One tiny frame with nothing skipped sends every shape and texture over.
-      const culled: THREE.Object3D[] = [];
-      scene.traverse((item) => {
-        if (item.frustumCulled) culled.push(item);
-        item.frustumCulled = false;
-      });
-      weather.points.visible = true;
-      renderer.setPixelRatio(1);
-      renderer.setSize(64, 40, false);
+    warm: prime,
+    prepare(route) {
+      if (route === routeId || route === spare?.route) return;
+      drop();
+      spare = { route, steps: buildWorld(options.fonts, options.stops), waiting: [] };
+    },
+    take(route, still) {
+      if (route === routeId) return;
       renderer.render(scene, camera);
-      for (const item of culled) item.frustumCulled = true;
-      resize();
-      if (refused) throw new Error(`The graphics chip refused a shader: ${refused}`);
+      still(canvas);
+      if (spare?.route !== route) {
+        drop();
+        spare = { route, steps: buildWorld(options.fonts, options.stops), waiting: [] };
+      }
+      // Whatever is left to build has to be done now.
+      setRoute(route);
+      while (!spare.world) step(spare);
+      const old = { route: previous, world, waiting: [] };
+      scene.remove(world.group);
+      world = spare.world;
+      // The clouds stay where they had drifted to.
+      world.clouds.group.children.forEach((cloud, i) => {
+        const same = old.world.clouds.group.children[i];
+        if (same) cloud.position.x = cloud.userData.from + same.position.x - same.userData.from;
+      });
+      scene.add(world.group);
+      previous = route;
+      // Kept, as people go back to a fork to try the other road.
+      spare = old;
     },
     resize,
     describe() {
@@ -380,19 +501,14 @@ export function createDrive(
     dispose() {
       stopped = true;
       cancelAnimationFrame(frame);
-      scene.traverse((item) => {
-        if (item instanceof THREE.Mesh || item instanceof THREE.Points || item instanceof THREE.Line) {
-          item.geometry.dispose();
-          for (const material of [item.material].flat()) {
-            (material as THREE.MeshStandardMaterial).map?.dispose();
-            material.dispose();
-          }
-        }
-      });
+      scrap(scene);
+      drop();
+      pixel.dispose();
       sun.shadow.dispose();
       renderer.dispose();
     },
   };
 }
 
-export { biomes, END, FINISH, START };
+export { biomes, END, FINISH, START, forks };
+export type { RouteId };

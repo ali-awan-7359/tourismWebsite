@@ -16,8 +16,14 @@ export const months = [
 /** How a place is in a given month: 2 good, 1 possible, 0 usually shut by snow. */
 export type Season = 0 | 1 | 2;
 
+/** The stretches of road a place can be on. Both forks split off two of them. */
+export type Leg = "start" | "north" | "south" | "khaplu" | "kharmang";
+
 export type Place = {
   id: string;
+  leg: Leg;
+  /** Passed on the way, but not somewhere to plan a trip to. */
+  landmark?: boolean;
   name: string;
   urdu: string;
   region: string;
@@ -31,28 +37,11 @@ export type Place = {
   photo?: { src: string; alt: string; width: number; height: number };
 };
 
-/** In road order, starting from Luqman's home town. */
+/** In road order, one road after the other. */
 export const places: Place[] = [
   {
-    id: "skardu",
-    name: "Skardu",
-    urdu: "سکردو",
-    region: "Baltistan",
-    metres: "2,230",
-    seasons: [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 1, 1],
-    when: "April to October. Come in winter to see snow lying on the sand dunes.",
-    description:
-      "Where Luqman lives, and the way in to the biggest mountains in the country. The valley floor is wide enough to hold a river, a town and a cold desert.",
-    see: "Katpana dunes, Upper Kachura Lake, Deosai plains in summer",
-    photo: {
-      src: "/images/skardu.jpeg",
-      alt: "Snow lying over sand dunes near Skardu, with white mountains behind",
-      width: 734,
-      height: 418,
-    },
-  },
-  {
     id: "fairy-meadows",
+    leg: "start",
     name: "Fairy Meadows",
     urdu: "فیری میڈوز",
     region: "Diamer",
@@ -71,6 +60,7 @@ export const places: Place[] = [
   },
   {
     id: "hunza",
+    leg: "north",
     name: "Hunza",
     urdu: "ہنزہ",
     region: "Gilgit-Baltistan",
@@ -89,6 +79,7 @@ export const places: Place[] = [
   },
   {
     id: "passu",
+    leg: "north",
     name: "Passu",
     urdu: "پسو",
     region: "Upper Hunza",
@@ -96,7 +87,7 @@ export const places: Place[] = [
     seasons: [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 1, 1],
     when: "April to October.",
     description:
-      "The highway runs straight at the Passu Cones, then swerves. It is the photograph at the top of this page, and it looks like that from the car.",
+      "The highway runs straight at the Passu Cones, then swerves. It really does look like this from the car.",
     see: "Passu Cones, Hussaini suspension bridge, Borith Lake",
     photo: {
       src: "/images/passu-cones.jpg",
@@ -107,6 +98,7 @@ export const places: Place[] = [
   },
   {
     id: "khunjerab",
+    leg: "north",
     name: "Khunjerab Pass",
     urdu: "درہ خنجراب",
     region: "Chinese border",
@@ -117,4 +109,144 @@ export const places: Place[] = [
       "Past Passu the road keeps climbing until it reaches China. Bring a jacket, even in July.",
     see: "The border gate, and yaks and marmots on the way up if you are lucky",
   },
+  {
+    id: "basho",
+    leg: "south",
+    name: "Basho Meadows",
+    urdu: "بشو",
+    region: "Roundu",
+    metres: "3,600",
+    seasons: [0, 0, 0, 0, 1, 2, 2, 2, 2, 1, 0, 0],
+    when: "June to September, when the jeep track is open.",
+    description:
+      "A rough jeep track leaves the highway at Basho bridge and climbs through pine forest. It comes out on open meadows with herders' huts and room for a tent.",
+    see: "Sultanabad meadows, the pine forest, a night under the stars",
+  },
+  {
+    id: "kachura",
+    leg: "south",
+    name: "Kachura Lakes",
+    urdu: "کچورا",
+    region: "Skardu",
+    metres: "2,500",
+    seasons: [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 1, 1],
+    when: "April to October. The trees turn in autumn.",
+    description:
+      "Two lakes a short drive before Skardu. The lower one is better known as Shangrila, after the red-roofed resort on its shore.",
+    see: "Shangrila, and the walk down to Upper Kachura Lake",
+  },
+  {
+    id: "airport",
+    leg: "south",
+    landmark: true,
+    name: "Skardu Airport",
+    urdu: "سکردو ایئرپورٹ",
+    region: "Skardu valley",
+    metres: "2,230",
+    seasons: [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 1, 1],
+    when: "All year, when the sky is clear.",
+    description:
+      "The quick way in. Flights land here on the open valley floor, west of the town. They need clear weather, so keep a spare day in your plan.",
+    see: "The mountains on both sides as you come in to land",
+  },
+  {
+    id: "skardu",
+    leg: "south",
+    name: "Skardu",
+    urdu: "سکردو",
+    region: "Baltistan",
+    metres: "2,230",
+    seasons: [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 1, 1],
+    when: "April to October. Come in winter to see snow lying on the sand dunes.",
+    description:
+      "Where Luqman lives, and the way in to the biggest mountains in the country. The valley floor is wide enough to hold a river, a town and a cold desert.",
+    see: "Katpana dunes, Kharpocho fort, Deosai plains in summer",
+    photo: {
+      src: "/images/skardu.jpeg",
+      alt: "Snow lying over sand dunes near Skardu, with white mountains behind",
+      width: 734,
+      height: 418,
+    },
+  },
+  {
+    id: "khaplu",
+    leg: "khaplu",
+    name: "Khaplu",
+    urdu: "خپلو",
+    region: "Ghanche",
+    metres: "2,600",
+    seasons: [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 1, 1],
+    when: "April to October.",
+    description:
+      "The old seat of the rulers of Khaplu, on the Shyok river. Their palace is now a hotel, with its carved wooden balconies still in place.",
+    see: "Khaplu Palace, and Chaqchan mosque, built in 1370",
+  },
+  {
+    id: "kharmang",
+    leg: "kharmang",
+    name: "Kharmang",
+    urdu: "کھرمنگ",
+    region: "Kharmang",
+    metres: "2,500",
+    seasons: [1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 1],
+    when: "May to October.",
+    description:
+      "The road stays with the Indus into a narrow green valley. At Manthokha a waterfall drops about 55 metres down the rock.",
+    see: "Manthokha waterfall, and the villages along the Indus",
+  },
 ];
+
+/** Places to plan a trip to. */
+export const destinations = places.filter((place) => !place.landmark);
+
+/** The way chosen at each fork, or null where nothing is chosen yet. */
+export type Road = {
+  first: "north" | "south" | null;
+  last: "khaplu" | "kharmang" | null;
+};
+export type ForkId = "fork" | "fork-two";
+
+export const forks: Record<
+  ForkId,
+  {
+    title: string;
+    text: string;
+    ways: { takes: NonNullable<Road["first"] | Road["last"]>; name: string; stops: string }[];
+  }
+> = {
+  fork: {
+    title: "Which way?",
+    text: "Near Jaglot, the Skardu road leaves the Karakoram Highway.",
+    ways: [
+      { takes: "north", name: "Khunjerab Pass", stops: "Hunza, Passu and the Chinese border" },
+      { takes: "south", name: "Skardu", stops: "Basho, Kachura, then Khaplu or Kharmang" },
+    ],
+  },
+  "fork-two": {
+    title: "The road splits again",
+    text: "Past Skardu, one road follows the Shyok and the other the Indus.",
+    ways: [
+      { takes: "khaplu", name: "Khaplu", stops: "The palace and an old wooden mosque" },
+      { takes: "kharmang", name: "Kharmang", stops: "Manthokha waterfall" },
+    ],
+  },
+};
+
+/** The stretches that are open once these choices are made. */
+export const legsOf = ({ first, last }: Road): Leg[] =>
+  first === "south"
+    ? ["start", "south", ...(last ? [last] : [])]
+    : ["start", ...(first ? [first] : [])];
+
+/** The choices that lead to a place. */
+export function roadTo(id: string, now: Road): Road {
+  const leg = places.find((place) => place.id === id)?.leg;
+  if (leg === "north") return { ...now, first: "north" };
+  if (leg === "south") return { ...now, first: "south" };
+  if (leg === "khaplu" || leg === "kharmang") return { first: "south", last: leg };
+  if (id === "fork-two") return { ...now, first: "south" };
+  // The last shot plays at the end of any finished road.
+  if (id === "days" && !now.first) return { ...now, first: "north" };
+  if (id === "days" && now.first === "south" && !now.last) return { ...now, last: "khaplu" };
+  return now;
+}

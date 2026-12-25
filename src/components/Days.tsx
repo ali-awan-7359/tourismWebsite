@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useTrip } from "./Trip";
 
 const days = [
   {
@@ -30,6 +33,24 @@ function List() {
   );
 }
 
+/** Back to the first fork, to drive the road not taken. */
+function OtherRoad() {
+  const { road, take } = useTrip();
+  const north = road.first === "north";
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        take("fork", north ? "south" : "north");
+        document.getElementById("fork")?.scrollIntoView();
+      }}
+      className="plate mt-6 bg-paint text-tar hover:bg-white"
+    >
+      {north ? "Now drive the Skardu road" : "Now drive to Khunjerab Pass"}
+    </button>
+  );
+}
+
 /** What a trip involves: over the end of the 3D drive, or beneath the flat map. */
 export default function Days({ live = false }: { live?: boolean }) {
   if (live) {
@@ -41,6 +62,7 @@ export default function Days({ live = false }: { live?: boolean }) {
         </div>
         <div className="sign mx-auto w-full max-w-6xl p-7 md:p-10">
           <List />
+          <OtherRoad />
         </div>
       </section>
     );

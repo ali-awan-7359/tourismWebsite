@@ -1,56 +1,93 @@
-import { FINISH, START, headingAt, lerp, roadX, smooth } from "./land";
+import { END, FINISH, START, biomes, lerp, otherRoad, roadX, routeId, smooth } from "./land";
 
-/** How the camera sits at each stop: swing round the car, distance, height. */
-const views = [
-  { z: -100, swing: 0, back: 15, up: 5.2, ahead: 16, lift: 3.2, side: 0 },
-  { z: -240, swing: -0.55, back: 17, up: 4.4, ahead: 8, lift: 4.6, side: 1 },
-  { z: -385, swing: 0, back: 15, up: 6, ahead: 18, lift: 3.4, side: 0 },
-  { z: -530, swing: 0.5, back: 17, up: 5, ahead: 12, lift: 8, side: -1 },
-  { z: -660, swing: 0, back: 16, up: 7, ahead: 18, lift: 4, side: 0 },
-  { z: -800, swing: -0.5, back: 18, up: 6.4, ahead: 10, lift: 5.5, side: 1 },
-  { z: -890, swing: -0.1, back: 20, up: 8.5, ahead: 20, lift: 1, side: 0 },
-  { z: -935, swing: 0.7, back: 25, up: 7.5, ahead: 4, lift: 4, side: 0 },
-  { z: -1000, swing: 0, back: 16, up: 5, ahead: 20, lift: 9, side: 0 },
-  { z: -1070, swing: 0.2, back: 17, up: 3.6, ahead: 20, lift: 10.5, side: -1 },
-  { z: -1200, swing: 0, back: 16, up: 6, ahead: 16, lift: 3, side: 0 },
-  { z: -1360, swing: -0.42, back: 18, up: 5.2, ahead: 10, lift: 4.4, side: 1 },
-  { z: -1425, swing: 0, back: 17, up: 6, ahead: 18, lift: 5, side: 0 },
-  { z: -1500, swing: 0, back: 19, up: 7, ahead: 18, lift: 8, side: 0 },
-  // The last shot: the car drives off and the camera climbs away from it.
-  { z: -1580, swing: 0.1, back: 30, up: 16, ahead: 34, lift: 9, side: 0 },
-  { z: -1720, swing: 0, back: 74, up: 46, ahead: 90, lift: 28, side: 0 },
-];
+/**
+ * How the camera sits at each stop: swing round the car, distance, height.
+ * `side` slides the picture so the car clears the card: 1 for a card on the left.
+ */
+type View = { swing: number; back: number; up: number; ahead: number; lift: number; side: number };
+const view = (swing: number, back: number, up: number, ahead: number, lift: number, side = 0): View =>
+  ({ swing, back, up, ahead, lift, side });
 
-export function viewAt(z: number) {
-  let next = views.findIndex((view) => view.z <= z);
+/** Shots around each stop, by metres before (+) or after (-) it. */
+const shots: Record<string, [number, View][]> = {
+  raikot: [[-20, view(0, 15, 5.2, 16, 3.2)]],
+  "fairy-meadows": [[130, view(0, 15, 6, 18, 3.4)], [0, view(0.8, 18, 4.6, 10, 7, -0.7)], [-130, view(0, 16, 7, 18, 4)]],
+  // High enough to see both roads leave.
+  fork: [[60, view(0, 18, 7, 20, 4)], [16, view(0, 24, 10.5, 46, 4.5)], [-60, view(0, 18, 7, 20, 4)]],
+  "fork-out": [[0, view(0, 16, 6, 18, 4)]],
+  "fork-two-out": [[0, view(0, 16, 6, 18, 4)]],
+  hunza: [[0, view(-0.5, 18, 6.4, 10, 5.5, 1)], [-90, view(-0.1, 20, 8.5, 20, 1)], [-135, view(0.7, 25, 7.5, 4, 4)]],
+  passu: [[70, view(0, 16, 5, 20, 9)], [0, view(0.2, 17, 3.6, 20, 10.5, -1)], [-130, view(0, 16, 6, 16, 3)]],
+  khunjerab: [[0, view(-0.42, 18, 5.2, 10, 4.4, 1)], [-65, view(0, 17, 6, 18, 5)]],
+  basho: [[165, view(-0.1, 20, 8.5, 20, 1)], [122, view(0.7, 25, 7.5, 4, 4)], [70, view(0, 16, 6, 18, 4)], [0, view(-0.5, 17, 5.2, 12, 7, 1)], [-130, view(0, 16, 7, 18, 4)]],
+  kachura: [[0, view(0.62, 20, 8, 8, 2.5, -1)], [-130, view(0, 16, 6, 18, 4)]],
+  airport: [[0, view(-0.5, 19, 6.5, 14, 4, 1)], [-130, view(0, 16, 6, 18, 4)]],
+  skardu: [[0, view(0.55, 17, 4.6, 8, 4.6, -1)], [-120, view(0, 16, 6, 18, 4)]],
+  "fork-two": [[60, view(0, 18, 7, 20, 4)], [16, view(0, 24, 10.5, 46, 4.5)], [-60, view(0, 18, 7, 20, 4)]],
+  kharmang: [[70, view(0, 16, 6, 18, 5)], [0, view(-0.55, 18, 5.4, 10, 7.5, 1)], [-70, view(0, 17, 6, 18, 5)]],
+  khaplu: [[70, view(0, 16, 6, 18, 5)], [0, view(-0.5, 18, 6, 10, 6, 1)], [-70, view(0, 17, 6, 18, 5)]],
+};
+
+let views: (View & { z: number })[] = [];
+/** Spots the camera looks across, in bands along the road so few need checking. */
+let ground = new Map<number, { x: number; z: number }[]>();
+const band = 16;
+let ready = "";
+const paths = new Map<string, { views: typeof views; ground: typeof ground }>();
+
+/** Works out the camera's path, once for each route. */
+function prepare() {
+  if (ready === routeId) return;
+  ready = routeId;
+  const kept = paths.get(routeId);
+  if (kept) {
+    ({ views, ground } = kept);
+    return;
+  }
+  views = [
+    ...biomes.flatMap((biome) => shots[biome.id].map(([along, shot]) => ({ z: biome.z + along, ...shot }))),
+    // The last shot: the car drives off and the camera climbs away from it.
+    { z: END, ...view(0, 19, 7, 18, 8) },
+    { z: END - 80, ...view(0.1, 30, 16, 34, 9) },
+    { z: FINISH, ...view(0, 74, 46, 90, 28) },
+  ];
+  ground = new Map();
+  for (let z = START + 14; z > FINISH; z -= 3) {
+    const { swing, back } = viewAt(z);
+    // Past a fork, look down both roads, so both leave the same trees standing.
+    for (const road of otherRoad(z) === null ? [roadX] : [roadX, (at: number) => roadX(at) + (otherRoad(at) ?? otherRoad(z)!)]) {
+      const heading = -Math.atan((road(z - 1.5) - road(z + 1.5)) / 3);
+      for (const share of [0.7, 1]) {
+        const angle = heading + swing * share;
+        for (const along of [0.45, 0.8, 1.15]) {
+          const spot = { x: road(z) + Math.sin(angle) * back * along, z: z + Math.cos(angle) * back * along };
+          const row = Math.floor(spot.z / band);
+          ground.set(row, [...(ground.get(row) ?? []), spot]);
+        }
+      }
+    }
+  }
+  paths.set(routeId, { views, ground });
+}
+
+export function viewAt(z: number): View {
+  prepare();
+  let next = views.findIndex((item) => item.z <= z);
   if (next === -1) next = views.length - 1;
   const b = views[next];
   const a = views[Math.max(0, next - 1)];
   const t = a === b ? 0 : smooth(a.z, b.z, z);
-  const mix = (key: keyof typeof b) => lerp(a[key], b[key], t);
+  const mix = (key: keyof View) => lerp(a[key], b[key], t);
   return { swing: mix("swing"), back: mix("back"), up: mix("up"), ahead: mix("ahead"), lift: mix("lift"), side: mix("side") };
 }
 
-/** Ground the camera flies over, and its line to the car. Kept free of trees. */
-const sightline = (() => {
-  const points: { x: number; z: number }[] = [];
-  for (let z = START; z > FINISH; z -= 3) {
-    const { swing, back } = viewAt(z);
-    for (const share of [0.7, 1]) {
-      const angle = headingAt(z) + swing * share;
-      for (const along of [0.45, 0.8, 1.15]) {
-        points.push({
-          x: roadX(z) + Math.sin(angle) * back * along,
-          z: z + Math.cos(angle) * back * along,
-        });
-      }
+/** Whether something here would block the camera. Kept free of trees. */
+export function inShot(x: number, z: number, radius: number) {
+  prepare();
+  for (let row = Math.floor((z - radius) / band); row <= Math.floor((z + radius) / band); row++) {
+    for (const spot of ground.get(row) ?? []) {
+      if (Math.hypot(spot.x - x, spot.z - z) < radius) return true;
     }
   }
-  return points;
-})();
-
-export const inShot = (x: number, z: number, radius: number) =>
-  sightline.some(
-    (point) =>
-      Math.abs(point.z - z) < radius && Math.hypot(point.x - x, point.z - z) < radius,
-  );
+  return false;
+}

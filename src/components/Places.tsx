@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { places, type Place } from "@/lib/places";
+import { Fragment } from "react";
+import { legsOf, places, type Place } from "@/lib/places";
+import Fork from "./Fork";
 import Road from "./Road";
 import { useTrip } from "./Trip";
 
@@ -32,11 +34,10 @@ function Milestone({ place }: { place: Place }) {
   );
 }
 
-function Stop({ place, flip }: { place: Place; flip: boolean }) {
+function Stop({ place, flip, night }: { place: Place; flip: boolean; night: boolean }) {
   const { chosen, toggle } = useTrip();
   const added = chosen.includes(place.id);
   const { photo } = place;
-  const night = place.id === "khunjerab";
 
   return (
     <article
@@ -94,7 +95,7 @@ function Stop({ place, flip }: { place: Place; flip: boolean }) {
           </dl>
 
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <button
+            {!place.landmark && <button
               type="button"
               aria-pressed={added}
               aria-label={`Add ${place.name} to my trip`}
@@ -108,7 +109,7 @@ function Stop({ place, flip }: { place: Place; flip: boolean }) {
               }`}
             >
               {added ? "Added to my trip" : "Add to my trip"}
-            </button>
+            </button>}
             {added && (
               <a
                 href="#plan"
@@ -124,21 +125,29 @@ function Stop({ place, flip }: { place: Place; flip: boolean }) {
   );
 }
 
+/** Without the 3D nothing waits at a fork: a road is shown until another is picked. */
 export default function Places() {
+  const { road } = useTrip();
+  const legs = legsOf({ first: road.first ?? "north", last: road.last ?? "khaplu" });
+  const stops = places.filter((place) => legs.includes(place.leg));
   return (
     <section
       id="places"
       aria-labelledby="places-title"
       className="relative overflow-clip bg-snow"
     >
-      <Road />
+      <Road stops={stops} />
       <h2 id="places-title" className="sr-only">
         Places along the road
       </h2>
 
       <div className="gutter relative mx-auto max-w-7xl space-y-40 pt-64 md:space-y-88 md:pt-[36rem]">
-        {places.map((place, index) => (
-          <Stop key={place.id} place={place} flip={index % 2 === 1} />
+        {stops.map((place, index) => (
+          <Fragment key={place.id}>
+            <Stop place={place} flip={index % 2 === 1} night={index === stops.length - 1} />
+            {place.id === "fairy-meadows" && <div id="fork" data-keep className="mx-auto max-w-3xl"><Fork id="fork" /></div>}
+            {place.id === "skardu" && <div id="fork-two" data-keep className="mx-auto max-w-3xl"><Fork id="fork-two" /></div>}
+          </Fragment>
         ))}
       </div>
       <div className="h-72 md:h-[30rem]" />

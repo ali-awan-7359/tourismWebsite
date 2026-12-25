@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { months, places, type Season } from "@/lib/places";
+import { destinations, months, type Season } from "@/lib/places";
 import { whatsappLink } from "@/lib/site";
 import { useTrip } from "./Trip";
 
@@ -13,9 +13,15 @@ const ideas = [
   { name: "Snow on the Skardu dunes", places: ["skardu"], month: 0, length: 0 },
   {
     name: "All the way to China",
-    places: places.map((place) => place.id),
+    places: ["fairy-meadows", "hunza", "passu", "khunjerab"],
     month: 8,
     length: 2,
+  },
+  {
+    name: "The Skardu road to Khaplu",
+    places: ["basho", "kachura", "skardu", "khaplu"],
+    month: 8,
+    length: 1,
   },
 ];
 
@@ -36,7 +42,7 @@ export default function Planner() {
   const [length, setLength] = useState<string | null>(null);
   const [people, setPeople] = useState(2);
 
-  const names = places
+  const names = destinations
     .filter((place) => chosen.includes(place.id))
     .map((place) => place.name);
 
@@ -59,6 +65,16 @@ export default function Planner() {
           <p className="mt-4 max-w-xl text-lg">
             Pick what you know and leave the rest. It becomes a WhatsApp
             message to Luqman that you can edit before you send it.
+          </p>
+          <p className="mt-3 max-w-xl text-lg">
+            Not sure where to go?{" "}
+            <a
+              href="#drive"
+              className="font-bold text-paint underline decoration-2 underline-offset-4 hover:text-white"
+            >
+              Drive the road first
+            </a>
+            , and add places as you pass them.
           </p>
 
           <h3 className="mt-10 text-2xl font-black">Start from an idea</h3>
@@ -84,7 +100,7 @@ export default function Planner() {
               <fieldset>
                 <legend className="text-2xl font-black">Where</legend>
                 <div className="mt-3 border-t-2 border-white/40">
-                  {places.map((place) => (
+                  {destinations.map((place) => (
                     <label
                       key={place.id}
                       className="flex min-h-14 cursor-pointer items-center gap-4 border-b-2 border-white/40 py-2 has-focus-visible:outline-3 has-focus-visible:outline-paint"

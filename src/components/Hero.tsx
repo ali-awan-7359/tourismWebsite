@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { places } from "@/lib/places";
 import { heroSizes } from "@/lib/site";
 import { SignArrow } from "./Navigation";
 
@@ -16,22 +15,14 @@ export default function Hero() {
   );
 
   return (
-    <section id="home" className="hero">
+    <section className="hero">
       <div className="hero-scene">
         <Image
-          src="/images/hero-sky.webp"
+          src="/images/opening-sky.webp"
           alt=""
           fill
           loading="eager"
           sizes={heroSizes}
-        />
-        <Image
-          src="/images/hero-clouds.webp"
-          alt=""
-          fill
-          loading="eager"
-          sizes={heroSizes}
-          className="hero-clouds"
         />
       </div>
 
@@ -43,8 +34,8 @@ export default function Hero() {
       {/* The same view of the 3D world without its sky: the peaks pass in front. */}
       <div className="hero-scene pointer-events-none">
         <Image
-          src="/images/hero-front.webp"
-          alt="Luqman's Prado on the Karakoram Highway, heading for the Passu Cones"
+          src="/images/opening-front.webp"
+          alt="Luqman's Prado setting out on the Karakoram Highway, with Nanga Parbat ahead"
           fill
           loading="eager"
           fetchPriority="high"
@@ -52,36 +43,29 @@ export default function Hero() {
         />
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 h-1/12 bg-linear-to-b from-transparent to-asphalt" />
+      <div className="hero-end absolute inset-x-0 bottom-0 h-1/12 bg-linear-to-b from-transparent to-asphalt" />
 
       <div className="gutter absolute inset-x-0 top-0 flex h-[calc(100svh-3.75rem)] items-end pb-5 md:pb-8">
-        <div className="sign w-full max-w-md p-6 sm:p-7">
+        <div className="sign w-full max-w-md p-6 opacity-(--sign) sm:p-7">
           <p className="text-xl leading-snug font-bold text-balance sm:text-2xl">
             Trips through northern Pakistan with Luqman, who lives there.
           </p>
 
-          <ul className="mt-4 hidden border-t-2 border-white/40 pt-2 [@media(min-height:42rem)]:block">
-            {places.slice(0, 4).map((place) => (
-              <li key={place.id}>
-                <a
-                  href={`#${place.id}`}
-                  className="flex min-h-11 items-center gap-3 text-lg font-bold hover:text-paint"
-                >
-                  <SignArrow className="size-5" />
-                  <span className="pt-1">{place.name}</span>
-                  <span lang="ur" dir="rtl" className="urdu ml-auto leading-none">
-                    {place.urdu}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-
+          <a
+            href="#drive"
+            className="plate mt-5 w-full bg-paint !text-xl text-tar hover:bg-white"
+          >
+            Drive the road
+            <SignArrow className="ml-3 size-5 rotate-180" />
+          </a>
+          <p className="mt-3 text-lg">
+            Scroll to take the wheel, and choose your way where the road forks.
+          </p>
           <a
             href="#plan"
-            className="plate mt-4 w-full bg-paint text-tar hover:bg-white"
+            className="mt-3 inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4 hover:text-paint"
           >
-            Plan a trip
+            Or go straight to planning a trip
           </a>
         </div>
       </div>
