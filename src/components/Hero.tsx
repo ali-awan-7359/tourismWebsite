@@ -19,12 +19,19 @@ export default function Hero() {
     <section id="home" className="hero">
       <div className="hero-scene">
         <Image
-          src="/images/passu-cones.jpg"
-          alt="The Karakoram Highway running straight towards the Passu Cones"
+          src="/images/hero-sky.webp"
+          alt=""
           fill
           loading="eager"
-          fetchPriority="high"
           sizes={heroSizes}
+        />
+        <Image
+          src="/images/hero-clouds.webp"
+          alt=""
+          fill
+          loading="eager"
+          sizes={heroSizes}
+          className="hero-clouds"
         />
       </div>
 
@@ -33,16 +40,15 @@ export default function Hero() {
         <span className="sr-only"> Trails by Luqman</span>
       </motion.h1>
 
-      {/* The same photo with its sky removed: clouds and peaks pass in front. */}
+      {/* The same view of the 3D world without its sky: the peaks pass in front. */}
       <div className="hero-scene pointer-events-none">
         <Image
-          src="/images/passu-front.webp"
-          alt=""
-          width={2000}
-          height={1200}
+          src="/images/hero-front.webp"
+          alt="Luqman's Prado on the Karakoram Highway, heading for the Passu Cones"
+          fill
           loading="eager"
+          fetchPriority="high"
           sizes={heroSizes}
-          className="h-auto w-full"
         />
       </div>
 

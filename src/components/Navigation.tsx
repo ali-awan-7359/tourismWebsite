@@ -101,7 +101,7 @@ export default function Navigation() {
 
       <dialog ref={menuRef} aria-label="Menu" className="menu">
         <Image
-          src="/images/passu-cones.jpg"
+          src="/images/hero-front.webp"
           alt=""
           fill
           sizes="100vh"

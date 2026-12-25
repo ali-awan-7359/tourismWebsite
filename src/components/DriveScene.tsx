@@ -321,9 +321,9 @@ export default function DriveScene({
       className="drive"
     >
       <div className="drive-stage">
-        {/* The hero's photo, already downloaded, stands in until the road is ready. */}
+        {/* The hero's peaks, already downloaded, stands in until the road is ready. */}
         <Image
-          src="/images/passu-cones.jpg"
+          src="/images/hero-front.webp"
           alt=""
           fill
           sizes={heroSizes}

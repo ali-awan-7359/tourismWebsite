@@ -96,6 +96,17 @@ button {
   aspect-ratio: 1;
   transform: translateX(-50%);
 }
+.hero-clouds {
+  animation: drift 40s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    translate: -2.5% 0;
+  }
+  to {
+    translate: 2.5% 0;
+  }
+}
 .hero-title {
   position: absolute;
   inset-inline: 0;
@@ -137,6 +148,7 @@ button {
   overflow: clip;
 }
 .drive-standin {
+  background: linear-gradient(#0650bd, #8fb4e0 60%);
   object-fit: cover;
   filter: blur(6px) brightness(0.8);
   scale: 1.05;

@@ -69,7 +69,7 @@ planner, in the order listed. Editing the text of a place needs no other change.
 | Component | What it does |
 | --- | --- |
 | `Navigation` | Sticky top bar, with a full-screen menu on phones |
-| `Hero` | Title between two layers of the Passu photo, plus the highway sign |
+| `Hero` | Title between the sky and the peaks of a 3D scene, plus the highway sign |
 | `Journey` | Chooses the 3D drive, or the flat map below |
 | `DriveScene` | The 3D drive: turns scrolling into a position on the road, and holds the stop cards and the last shot |
 | `RoadWords`, `Places`, `Road` | The flat map, for browsers without WebGL 2 or with reduced motion on |
@@ -86,7 +86,7 @@ Nothing is stored or sent by the site itself.
 
 Everything is generated in code with three.js; there are no model or video files. The
 code is requested as soon as the page starts, and the graphics are prepared before most
-visitors reach them. Until then the hero photo stands in, blurred, with a "Loading the
+visitors reach them. Until then the hero picture stands in, blurred, with a "Loading the
 road…" sign. The drive draws only while on screen, and lowers its resolution if frames
 arrive late.
 
@@ -119,11 +119,14 @@ an impression of each place, not a survey.
 
 ### Hero images
 
-`passu-cones.jpg` is also the picture shown while the 3D loads, and the one under the
-flat map. `passu-front.webp` is the top 60% of `passu-cones.jpg` with the blue sky made
-transparent, so the clouds and peaks pass in front of the title. If you replace the
-photo, make a matching cutout too, and a new `og.jpg` (1200 × 630), the image shown
-when the link is shared.
+The hero is a still from the 3D world, saved as three square layers so it appears at
+once: `hero-sky.webp`, `hero-clouds.webp` (drifts slowly) and `hero-front.webp` (peaks,
+road and car, with a transparent sky). The title sits between the clouds and the front.
+Replacements must be square and line up with each other. `hero-front.webp` is also
+behind the phone menu and the "Loading the road…" sign.
+
+`passu-cones.jpg` is the photo on the Passu stop and under the flat map. `og.jpg`
+(1200 × 630) is the image shown when the link is shared.
 
 ## Built with
 

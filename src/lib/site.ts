@@ -23,5 +23,5 @@ export const socials = [
   },
 ];
 
-/** The hero photo fills the screen's height; dense phone screens need fewer pixels. */
-export const heroSizes = "(max-width: 767px) 50vh, max(100vw, 100vh)";
+/** The hero picture fills the screen's height; dense phone screens need fewer pixels. */
+export const heroSizes = "(max-width: 767px) 70vh, max(100vw, 100vh)";
