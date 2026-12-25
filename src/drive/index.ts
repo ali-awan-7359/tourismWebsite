@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { createCar } from "./car";
-import { END, START, biomes, clamp, headingAt, heightAt, lerp, roadX, roadY, smooth } from "./land";
+import { END, FINISH, START, biomes, clamp, headingAt, heightAt, lerp, roadX, roadY, smooth } from "./land";
 import { createLight, lightAt } from "./light";
 import { viewAt } from "./view";
 import { createWorld } from "./world";
@@ -200,9 +200,6 @@ export function createDrive(
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    // Tall phone screens need a wider lens to keep both road edges in view.
-    camera.fov = camera.aspect < 1 ? 62 : 50;
-    camera.updateProjectionMatrix();
     weather.uniforms.pixels.value = height * ratio * 0.05;
   };
 
@@ -273,6 +270,10 @@ export function createDrive(
       camera.up.set(0, 1, 0);
     }
     camera.position.copy(eye);
+    // Tall phone screens need a wider lens to keep both road edges in view, and
+    // wide screens need one to keep the car in the last, climbing shot.
+    camera.fov = narrow ? 62 : lerp(50, 64, smooth(-1490, -1600, z));
+    camera.updateProjectionMatrix();
     camera.lookAt(look);
     // Slide the picture sideways so the car is never hidden behind a card.
     if (!narrow) {
@@ -342,7 +343,7 @@ export function createDrive(
 
   return {
     aim(nextZ, nextOpening) {
-      target = { z: clamp(nextZ, END, START + 14), opening: clamp(nextOpening) };
+      target = { z: clamp(nextZ, FINISH, START + 14), opening: clamp(nextOpening) };
     },
     async warm() {
       await renderer.compileAsync(scene, camera);
@@ -394,4 +395,4 @@ export function createDrive(
   };
 }
 
-export { biomes, END, START };
+export { biomes, END, FINISH, START };

@@ -1,6 +1,4 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 const days = [
   {
@@ -17,80 +15,51 @@ const days = [
   },
 ];
 
-export default function Days() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const stopped = useRef(false);
-  const [playing, setPlaying] = useState(false);
+const title = "Photographs only get you so far";
 
-  // Only download and play the film once it is nearly on screen.
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      stopped.current = true;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) video.pause();
-        // Autoplay can be refused; the poster and Play button remain.
-        else if (!stopped.current) video.play().catch(() => {});
-      },
-      { rootMargin: "200px" },
-    );
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, []);
-
-  const toggle = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    stopped.current = !video.paused;
-    if (video.paused) video.play().catch(() => {});
-    else video.pause();
-  };
-
+function List() {
   return (
-    <section id="days" className="film relative">
-      <div className="gutter relative z-10 mx-auto max-w-7xl pt-20 md:pt-28">
-        <h2 className="heading max-w-4xl">Photographs only get you so far</h2>
-
-        <div className="mt-10 grid gap-8 md:mt-14 md:grid-cols-3 md:gap-12">
-          {days.map((day) => (
-            <div key={day.title}>
-              <h3 className="text-3xl font-black tracking-tight">
-                {day.title}
-              </h3>
-              <p className="mt-2 max-w-sm text-lg">{day.text}</p>
-            </div>
-          ))}
+    <div className="grid gap-5 md:grid-cols-3 md:gap-10">
+      {days.map((day) => (
+        <div key={day.title}>
+          <h3 className="text-2xl font-extrabold md:text-3xl">{day.title}</h3>
+          <p className="mt-1 max-w-sm text-lg md:mt-2">{day.text}</p>
         </div>
-      </div>
+      ))}
+    </div>
+  );
+}
 
+/** What a trip involves: over the end of the 3D drive, or beneath the flat map. */
+export default function Days({ live = false }: { live?: boolean }) {
+  if (live) {
+    return (
+      <section id="days" className="drive-finale">
+        {/* The headline sticks only within this box, so the sign pushes it away. */}
+        <div className="flex-1 pb-8">
+          <h2 className="heading">{title}</h2>
+        </div>
+        <div className="sign mx-auto w-full max-w-6xl p-7 md:p-10">
+          <List />
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section id="days" className="film">
+      <div className="gutter relative z-10 mx-auto max-w-7xl pt-20 md:pt-28">
+        <h2 className="heading mb-10 max-w-4xl md:mb-14">{title}</h2>
+        <List />
+      </div>
       <div className="film-frame md:-mt-[6vw]">
-        <video
-          ref={videoRef}
-          muted
-          loop
-          playsInline
-          preload="none"
-          poster="/images/film-poster.jpg"
-          aria-label="Clouds moving across Karakoram peaks"
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          className="aspect-square w-full object-cover md:aspect-video"
-        >
-          <source src="/videos/hero.mp4" type="video/mp4" />
-        </video>
+        <Image
+          src="/images/passu-cones.jpg"
+          alt="The Karakoram Highway running towards the Passu Cones"
+          fill
+          sizes="100vw"
+          className="object-cover"
+        />
       </div>
-
-      <button
-        type="button"
-        onClick={toggle}
-        className="plate absolute right-[max(1.25rem,4vw)] bottom-6 z-10 bg-white text-tar hover:bg-paint"
-      >
-        {playing ? "Pause film" : "Play film"}
-      </button>
     </section>
   );
 }

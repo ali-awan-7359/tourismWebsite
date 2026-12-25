@@ -182,10 +182,19 @@ button {
   line-height: 1.3;
   text-wrap: balance;
 }
-/* The last sky melts into the film section's. */
-.drive-exit {
-  height: 150svh;
-  background: linear-gradient(transparent 58%, #a3e4fc 98%);
+/* The last shot plays behind the headline, then the sign comes up under it. */
+.drive-finale {
+  height: 330svh;
+  display: flex;
+  flex-direction: column;
+  padding: 40svh max(1.25rem, 4vw) 6svh;
+}
+.drive-finale h2 {
+  position: sticky;
+  top: calc(3.75rem + 5svh);
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 2px 28px rgb(9 32 74 / 0.45);
 }
 .stop {
   margin-bottom: 115svh;
@@ -313,6 +322,8 @@ button {
   background: #a3e4fc;
 }
 .film-frame {
+  position: relative;
+  height: 80svh;
   mask-image: linear-gradient(transparent, #000 34%);
 }
 

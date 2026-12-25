@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState, useSyncExternalStore } from "react";
+import Days from "./Days";
 import DriveScene from "./DriveScene";
 import Places from "./Places";
 import RoadWords from "./RoadWords";
@@ -26,7 +27,7 @@ const subscribe = (update: () => void) => {
   return () => query.removeEventListener("change", update);
 };
 
-/** The drive between the hero and the film: in 3D, or as a drawn map. */
+/** Everything between the hero and Luqman: a 3D drive, or a drawn map. */
 export default function Journey() {
   const drive = useSyncExternalStore(subscribe, canDrive, () => true);
 
@@ -46,6 +47,7 @@ export default function Journey() {
     <>
       <RoadWords />
       <Places />
+      <Days />
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { END, START, headingAt, lerp, roadX, smooth } from "./land";
+import { FINISH, START, headingAt, lerp, roadX, smooth } from "./land";
 
 /** How the camera sits at each stop: swing round the car, distance, height. */
 const views = [
@@ -15,7 +15,10 @@ const views = [
   { z: -1200, swing: 0, back: 16, up: 6, ahead: 16, lift: 3, side: 0 },
   { z: -1360, swing: -0.42, back: 18, up: 5.2, ahead: 10, lift: 4.4, side: 1 },
   { z: -1425, swing: 0, back: 17, up: 6, ahead: 18, lift: 5, side: 0 },
-  { z: -1500, swing: 0, back: 20, up: 7, ahead: 14, lift: 30, side: 0 },
+  { z: -1500, swing: 0, back: 19, up: 7, ahead: 18, lift: 8, side: 0 },
+  // The last shot: the car drives off and the camera climbs away from it.
+  { z: -1580, swing: 0.1, back: 30, up: 16, ahead: 34, lift: 9, side: 0 },
+  { z: -1720, swing: 0, back: 74, up: 46, ahead: 90, lift: 28, side: 0 },
 ];
 
 export function viewAt(z: number) {
@@ -31,7 +34,7 @@ export function viewAt(z: number) {
 /** Ground the camera flies over, and its line to the car. Kept free of trees. */
 const sightline = (() => {
   const points: { x: number; z: number }[] = [];
-  for (let z = START; z > END; z -= 3) {
+  for (let z = START; z > FINISH; z -= 3) {
     const { swing, back } = viewAt(z);
     for (const share of [0.7, 1]) {
       const angle = headingAt(z) + swing * share;

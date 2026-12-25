@@ -73,7 +73,7 @@ planner, in the order listed. Editing the text of a place needs no other change.
 | `DriveScene` | The 3D drive: turns scrolling into a position on the road, and holds the stop cards |
 | `RoadWords`, `Places`, `Road` | The flat map, for browsers without WebGL 2 or with reduced motion on |
 | `SceneryDefs` | Drawings used on the flat map |
-| `Days` | What a trip involves, over the film |
+| `Days` | What a trip involves: the last shot of the 3D drive, or a photo under the flat map |
 | `LuqmanStory` | About Luqman, with the current time in Skardu |
 | `Planner` | Builds the WhatsApp message |
 | `Footer` | Social links, drawn as number plates |

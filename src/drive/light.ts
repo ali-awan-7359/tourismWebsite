@@ -15,7 +15,7 @@ type Hour = {
   haze: number;
 };
 
-/** Morning at Skardu, sunset on the Passu Cones, night on the pass, then dawn. */
+/** Morning at Skardu, sunset on the Passu Cones, night on the pass, then sunrise beyond it. */
 const hours: Hour[] = [
   { z: 30, top: "#1c62b8", horizon: "#b5dcf2", sun: "#fff0d2", power: 3.3, fill: 1.25, from: [-0.6, 0.62, 0.35], night: 0, haze: 0.0023 },
   { z: -330, top: "#1c62b8", horizon: "#bfe0f0", sun: "#fff3da", power: 3.4, fill: 1.25, from: [-0.6, 0.65, 0.35], night: 0, haze: 0.0023 },
@@ -26,7 +26,9 @@ const hours: Hour[] = [
   { z: -1230, top: "#0b1130", horizon: "#2c3568", sun: "#9db8ff", power: 0.9, fill: 0.55, from: [-0.45, 0.6, 0.4], night: 1, haze: 0.0036 },
   { z: -1400, top: "#070c24", horizon: "#1d2a58", sun: "#9db8ff", power: 1.0, fill: 0.55, from: [-0.45, 0.6, 0.4], night: 1, haze: 0.0036 },
   { z: -1460, top: "#3b5aa6", horizon: "#ffbe98", sun: "#ffc39a", power: 2.0, fill: 0.9, from: [-0.5, 0.22, -0.8], night: 0.25, haze: 0.0026 },
-  { z: -1500, top: "#6fd6ff", horizon: "#8fe2ff", sun: "#fff0d8", power: 2.6, fill: 1.3, from: [-0.5, 0.35, -0.8], night: 0, haze: 0.0024 },
+  { z: -1520, top: "#2f55b0", horizon: "#ffb487", sun: "#ffc792", power: 2.9, fill: 1.0, from: [-0.3, 0.2, -0.93], night: 0.05, haze: 0.002 },
+  { z: -1600, top: "#1a59c0", horizon: "#ffd3b4", sun: "#ffdcab", power: 3.6, fill: 1.2, from: [-0.42, 0.3, -0.85], night: 0, haze: 0.0014 },
+  { z: -1720, top: "#0a47b4", horizon: "#9fd3f5", sun: "#ffedcb", power: 4.2, fill: 1.3, from: [-0.6, 0.42, -0.68], night: 0, haze: 0.0011 },
 ];
 
 const mix = (a: string, b: string, t: number, out: Color) =>

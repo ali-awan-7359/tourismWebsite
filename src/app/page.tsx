@@ -1,4 +1,3 @@
-import Days from "@/components/Days";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import Journey from "@/components/Journey";
@@ -69,7 +68,6 @@ export default function Home() {
         <main>
           <Hero />
           <Journey />
-          <Days />
           <LuqmanStory />
           <Planner />
         </main>

@@ -13,6 +13,8 @@ export const smooth = (from: number, to: number, x: number) => {
 
 export const START = 26;
 export const END = -1500;
+/** Where the car is when the last shot ends, on the road down the far side. */
+export const FINISH = -1720;
 export const RIVER = -925;
 
 export type Biome = {

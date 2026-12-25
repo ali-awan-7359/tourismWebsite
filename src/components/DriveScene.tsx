@@ -6,6 +6,7 @@ import type { Drive } from "@/drive";
 import { note } from "@/lib/check";
 import { places, type Place } from "@/lib/places";
 import { heroSizes } from "@/lib/site";
+import Days from "./Days";
 import { useTrip } from "./Trip";
 
 const metresOf = (place: Place) => Number(place.metres.replace(",", ""));
@@ -239,7 +240,11 @@ export default function DriveScene({
               );
             }
           });
-          route.push({ y: top + box.height - screen * 0.9, z: three.END });
+          const finale = section.querySelector("#days")!.getBoundingClientRect();
+          route.push(
+            { y: finale.top + window.scrollY - screen * 0.75, z: three.END },
+            { y: top + box.height - screen * 0.95, z: three.FINISH },
+          );
           steer();
         };
 
@@ -364,7 +369,7 @@ export default function DriveScene({
         {places.map((place, index) => (
           <StopCard key={place.id} place={place} right={index % 2 === 1} />
         ))}
-        <div className="drive-exit" />
+        <Days live />
       </div>
     </section>
   );

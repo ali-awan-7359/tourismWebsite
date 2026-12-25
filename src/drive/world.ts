@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { inShot } from "./view";
 import {
-  END,
+  FINISH,
   RIVER,
   START,
   biomeAt,
@@ -54,7 +54,7 @@ function land() {
     );
   }
   const step = 5.5;
-  const rows = Math.ceil((START + 70 - (END - 330)) / step);
+  const rows = Math.ceil((START + 70 - (FINISH - 560)) / step);
   const group = new THREE.Group();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true });
   const jitter = random(5);
@@ -208,14 +208,14 @@ function road(fonts: Fonts) {
   const yellow = new THREE.MeshStandardMaterial({ color: "#ffc21a", roughness: 0.8 });
   const white = new THREE.MeshStandardMaterial({ color: "#f3f3ef", roughness: 0.8 });
 
-  add(strip(START + 70, END - 300, (z) => -roadHalf(z), roadHalf, 0.02), tarmac);
+  add(strip(START + 70, FINISH - 540, (z) => -roadHalf(z), roadHalf, 0.02), tarmac);
   for (const side of [-1, 1]) {
     add(
-      strip(START + 70, END - 300, (z) => side * (roadHalf(z) - 0.55) - 0.11, (z) => side * (roadHalf(z) - 0.55) + 0.11, 0.05),
+      strip(START + 70, FINISH - 540, (z) => side * (roadHalf(z) - 0.55) - 0.11, (z) => side * (roadHalf(z) - 0.55) + 0.11, 0.05),
       yellow,
     );
   }
-  for (let z = -22; z > END - 200; z -= 9) {
+  for (let z = -22; z > FINISH - 260; z -= 9) {
     add(strip(z, z - 4, () => -0.12, () => 0.12, 0.05), white);
   }
 
@@ -355,10 +355,10 @@ function plants() {
   scatter(group, poplar, 17, 170, between(-680, -893, 66, 10));
   scatter(group, rock("#94714f"), 18, 260, between(-955, -1210, 85));
   scatter(group, rock("#b39671"), 19, 130, between(-955, -1200, 60));
-  scatter(group, rock("#7a8090"), 20, 200, between(-1215, -1490, 70));
+  scatter(group, rock("#7a8090"), 20, 200, between(-1215, -1760, 70));
 
   // Drifts and dark, snow-dusted boulders on the pass.
-  scatter(group, join([[new THREE.IcosahedronGeometry(1, 1).scale(2.4, 0.6, 1.8), "#f4f8ff"]]), 21, 260, between(-1200, -1490, 60));
+  scatter(group, join([[new THREE.IcosahedronGeometry(1, 1).scale(2.4, 0.6, 1.8), "#f4f8ff"]]), 21, 420, between(-1200, -1760, 60));
   return group;
 }
 
@@ -490,8 +490,10 @@ function peaks() {
     add(x, z, 0, radius, height, 50 + i, cones, 0.78);
   });
   // Beyond the pass.
-  add(-170, -1720, 40, 150, 170, 61, ice, 0.2);
-  add(140, -1760, 40, 170, 200, 62, ice, 0.2);
+  add(-255, -1990, 40, 150, 235, 61, ice, 0.2);
+  add(215, -2060, 40, 170, 290, 62, ice, 0.2);
+  add(-120, -2330, 40, 190, 300, 64, ice, 0.2);
+  add(330, -1800, 40, 130, 190, 65, ice, 0.2);
   // Far end of the first valley.
   add(190, -470, 0, 130, 170, 63, ice, 0.38);
   return group;
