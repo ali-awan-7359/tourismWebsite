@@ -2,8 +2,8 @@
 
 Website for Karakoram Trails, which runs trips through northern Pakistan from Skardu.
 Scrolling drives a Prado up the Karakoram Highway in 3D, through five stops, from
-morning in Skardu to a snowy night at Khunjerab Pass. The page ends in a trip planner
-that writes a WhatsApp message to Luqman.
+morning in Skardu to a snowy night at Khunjerab Pass, then on into sunrise beyond it.
+The page ends in a trip planner that writes a WhatsApp message to Luqman.
 
 Live site: https://tourism-website-five-chi.vercel.app
 
@@ -25,7 +25,8 @@ npm run build
 ```
 
 To try it on a phone, run `npm run dev` and open the "Network" address it prints, with
-the phone on the same Wi-Fi.
+the phone on the same Wi-Fi. `next.config.ts` allows this computer's own addresses, read
+when the server starts, so restart it if you change network.
 
 The build downloads the fonts from Google, so it needs an internet connection.
 
@@ -70,10 +71,10 @@ planner, in the order listed. Editing the text of a place needs no other change.
 | `Navigation` | Sticky top bar, with a full-screen menu on phones |
 | `Hero` | Title between two layers of the Passu photo, plus the highway sign |
 | `Journey` | Chooses the 3D drive, or the flat map below |
-| `DriveScene` | The 3D drive: turns scrolling into a position on the road, and holds the stop cards |
+| `DriveScene` | The 3D drive: turns scrolling into a position on the road, and holds the stop cards and the last shot |
 | `RoadWords`, `Places`, `Road` | The flat map, for browsers without WebGL 2 or with reduced motion on |
 | `SceneryDefs` | Drawings used on the flat map |
-| `Days` | What a trip involves: the last shot of the 3D drive, or a photo under the flat map |
+| `Days` | "Photographs only get you so far" and what a trip involves: over the last shot of the 3D drive, or with a photo under the flat map |
 | `LuqmanStory` | About Luqman, with the current time in Skardu |
 | `Planner` | Builds the WhatsApp message |
 | `Footer` | Social links, drawn as number plates |
@@ -83,9 +84,16 @@ Nothing is stored or sent by the site itself.
 
 ### The 3D drive
 
-Everything is generated in code with three.js; there are no model files. It loads
-after the hero, prepares its graphics before the visitor reaches it, draws only while
-on screen, and lowers its resolution if frames arrive late.
+Everything is generated in code with three.js; there are no model or video files. The
+code is requested as soon as the page starts, and the graphics are prepared before most
+visitors reach them. Until then the hero photo stands in, blurred, with a "Loading the
+road…" sign. The drive draws only while on screen, and lowers its resolution if frames
+arrive late.
+
+After the last stop the car drives on past the pass while the camera climbs and the
+light turns from sunrise to morning. That shot is the last few entries in `view.ts` and
+`light.ts`, and its length on the page is the height of `.drive-finale` in
+`globals.css`.
 
 If the browser takes the graphics context away, the scene is rebuilt. After three
 losses, or if the 3D cannot start at all, the page switches to the flat map.
@@ -96,13 +104,14 @@ If the 3D does not appear on someone's phone, have them open the site with
 To see the flat map, turn on "reduce motion" in your system settings, or in Chrome
 DevTools under Rendering, "Emulate CSS media feature prefers-reduced-motion".
 
-Distances in the code run towards negative `z`: the road starts near 26 and ends at
--1500. The land is an impression of each place, not a survey.
+Distances in the code run towards negative `z`: the drive starts near 26,
+passes the last stop at -1360 and finishes at -1720 (`FINISH` in `land.ts`). The land is
+an impression of each place, not a survey.
 
 | File in `src/drive` | What it does |
 | --- | --- |
 | `land.ts` | Shape of the road, valley, dunes, terraces and river |
-| `light.ts` | Sky, sun and haze from morning to night to dawn |
+| `light.ts` | Sky, sun and haze, from morning through night to the next morning |
 | `view.ts` | Camera position along the road |
 | `world.ts` | Terrain, plants, animals, peaks, bridge and buildings |
 | `car.ts` | The Prado |
@@ -110,7 +119,8 @@ Distances in the code run towards negative `z`: the road starts near 26 and ends
 
 ### Hero images
 
-`passu-front.webp` is the top 60% of `passu-cones.jpg` with the blue sky made
+`passu-cones.jpg` is also the picture shown while the 3D loads, and the one under the
+flat map. `passu-front.webp` is the top 60% of `passu-cones.jpg` with the blue sky made
 transparent, so the clouds and peaks pass in front of the title. If you replace the
 photo, make a matching cutout too, and a new `og.jpg` (1200 × 630), the image shown
 when the link is shared.
