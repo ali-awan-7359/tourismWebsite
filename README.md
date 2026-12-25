@@ -88,7 +88,10 @@ after the hero, prepares its graphics before the visitor reaches it, draws only 
 on screen, and lowers its resolution if frames arrive late.
 
 If the browser takes the graphics context away, the scene is rebuilt. After three
-losses, the page switches to the flat map.
+losses, or if the 3D cannot start at all, the page switches to the flat map.
+
+If the 3D does not appear on someone's phone, have them open the site with
+`?check` on the end. A panel shows how far it got and any error.
 
 To see the flat map, turn on "reduce motion" in your system settings, or in Chrome
 DevTools under Rendering, "Emulate CSS media feature prefers-reduced-motion".

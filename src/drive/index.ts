@@ -109,6 +109,8 @@ export type Drive = {
   /** Compiles and uploads everything ahead of time, out of sight. */
   warm: () => Promise<void>;
   resize: () => void;
+  /** What the graphics chip says about itself, for the check panel. */
+  describe: () => string;
   run: (on: boolean) => void;
   dispose: () => void;
 };
@@ -128,6 +130,18 @@ export function createDrive(
     // Dense screens already hide the edges that smoothing is for.
     antialias: window.devicePixelRatio < 2,
   });
+  // Some phones' graphics chips refuse code that others accept.
+  let refused = "";
+  renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
+    refused ||= [
+      gl.getProgramInfoLog(program),
+      gl.getShaderInfoLog(vertex),
+      gl.getShaderInfoLog(fragment),
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .slice(0, 600) || "no reason given";
+  };
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = true;
@@ -345,8 +359,15 @@ export function createDrive(
       renderer.render(scene, camera);
       for (const item of culled) item.frustumCulled = true;
       resize();
+      if (refused) throw new Error(`The graphics chip refused a shader: ${refused}`);
     },
     resize,
+    describe() {
+      const gl = renderer.getContext();
+      const info = gl.getExtension("WEBGL_debug_renderer_info");
+      const chip = info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
+      return `${chip}, canvas ${canvas.width}x${canvas.height}, graphics error ${gl.getError()}, lost ${gl.isContextLost()}`;
+    },
     run(on) {
       cancelAnimationFrame(frame);
       if (on) {

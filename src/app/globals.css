@@ -136,7 +136,13 @@ button {
   height: calc(100svh - 3.75rem);
   overflow: clip;
 }
+.drive-standin {
+  object-fit: cover;
+  filter: blur(6px) brightness(0.8);
+  scale: 1.05;
+}
 .drive-stage canvas {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -144,10 +150,13 @@ button {
 }
 .drive-loading {
   position: absolute;
-  inset: auto 0 2rem;
-  text-align: center;
-  color: #fff;
-  font-weight: 700;
+  top: 40%;
+  left: 50%;
+  translate: -50% -50%;
+  width: max-content;
+  padding: 1.5rem 2rem;
+  font-size: 1.5rem;
+  font-weight: 800;
 }
 .drive-content {
   position: relative;

@@ -36,8 +36,12 @@ export default function Journey() {
     window.setTimeout(() => setLosses((count) => count + 1), 400);
   }, []);
 
+  const giveUp = useCallback(() => setLosses(3), []);
+
   // A new key means a new canvas. After three losses, settle for the map.
-  if (drive && losses < 3) return <DriveScene key={losses} onLost={recover} />;
+  if (drive && losses < 3) {
+    return <DriveScene key={losses} onLost={recover} onFail={giveUp} />;
+  }
   return (
     <>
       <RoadWords />

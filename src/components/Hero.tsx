@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { places } from "@/lib/places";
+import { heroSizes } from "@/lib/site";
 import { SignArrow } from "./Navigation";
 
 export default function Hero() {
@@ -23,7 +24,7 @@ export default function Hero() {
           fill
           loading="eager"
           fetchPriority="high"
-          sizes="max(100vw, 100vh)"
+          sizes={heroSizes}
         />
       </div>
 
@@ -40,7 +41,7 @@ export default function Hero() {
           width={2000}
           height={1200}
           loading="eager"
-          sizes="max(100vw, 100vh)"
+          sizes={heroSizes}
           className="h-auto w-full"
         />
       </div>

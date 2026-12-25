@@ -22,3 +22,6 @@ export const socials = [
     href: "https://youtube.com/@karakoramtrailsbyluqman",
   },
 ];
+
+/** The hero photo fills the screen's height; dense phone screens need fewer pixels. */
+export const heroSizes = "(max-width: 767px) 50vh, max(100vw, 100vh)";

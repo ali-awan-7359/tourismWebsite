@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Drive } from "@/drive";
+import { note } from "@/lib/check";
 import { places, type Place } from "@/lib/places";
+import { heroSizes } from "@/lib/site";
 import { useTrip } from "./Trip";
 
 const metresOf = (place: Place) => Number(place.metres.replace(",", ""));
@@ -97,7 +99,13 @@ function StopCard({ place, right }: { place: Place; right: boolean }) {
   );
 }
 
-export default function DriveScene({ onLost }: { onLost: () => void }) {
+export default function DriveScene({
+  onLost,
+  onFail,
+}: {
+  onLost: () => void;
+  onFail: () => void;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const metresRef = useRef<HTMLSpanElement>(null);
@@ -105,12 +113,16 @@ export default function DriveScene({ onLost }: { onLost: () => void }) {
   const dotRef = useRef<SVGCircleElement>(null);
   const climbRef = useRef<SVGPathElement>(null);
   const hudRef = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<"waiting" | "ready" | "failed">("waiting");
+  const [state, setState] = useState<"waiting" | "ready">("waiting");
 
   useEffect(() => {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
     if (!section || !canvas) return;
+
+    // Ask for the 3D code at once, so it isn't queued behind pictures and fonts.
+    const code = import("@/drive");
+    code.catch(() => {}); // start() reports a failed download.
 
     let drive: Drive | undefined;
     let gone = false;
@@ -185,15 +197,23 @@ export default function DriveScene({ onLost }: { onLost: () => void }) {
 
     const start = async () => {
       try {
+        note("Fetching the 3D code");
         const styles = getComputedStyle(document.documentElement);
         const sans = getComputedStyle(document.body).fontFamily;
         const urdu = styles.getPropertyValue("--font-nastaliq") || "serif";
         const [three] = await Promise.all([
-          import("@/drive"),
-          document.fonts.load(`900 100px ${sans}`, "GO FURTHER 0123456789"),
-          document.fonts.load(`700 46px ${urdu}`, places.map((p) => p.urdu).join("")),
+          code,
+          // The painted words can fall back to another font; the road can't wait.
+          Promise.race([
+            Promise.allSettled([
+              document.fonts.load(`900 100px ${sans}`, "GO FURTHER 0123456789"),
+              document.fonts.load(`700 46px ${urdu}`, places.map((p) => p.urdu).join("")),
+            ]),
+            new Promise((resolve) => setTimeout(resolve, 2500)),
+          ]),
         ]);
         if (gone) return;
+        note("3D code and fonts here, building the road");
         marks = three.biomes.map((biome) => biome.z);
 
         const measure = () => {
@@ -227,12 +247,24 @@ export default function DriveScene({ onLost }: { onLost: () => void }) {
           fonts: { sans, urdu },
           stops: places,
           onMove: move,
-          onReady: () => setState("ready"),
+          onReady: () => {
+            setState("ready");
+            note(`First picture drawn. ${drive?.describe()}`);
+            window.setTimeout(() => {
+              if (!gone) note(`Three seconds later: ${drive?.describe()}`);
+            }, 3000);
+          },
         });
         measure();
-        await drive.warm();
+        note("Road built, preparing the graphics chip");
+        // Some phones never report that they are done, so do not wait for ever.
+        await Promise.race([
+          drive.warm(),
+          new Promise((resolve) => setTimeout(resolve, 6000)),
+        ]);
         if (gone) return;
         warmed = true;
+        note(`Prepared. ${drive.describe()}. On screen: ${visible}`);
         wake();
         resizer = new ResizeObserver(() => {
           drive?.resize();
@@ -242,12 +274,13 @@ export default function DriveScene({ onLost }: { onLost: () => void }) {
         resizer.observe(canvas);
       } catch (error) {
         console.error("The 3D drive could not start.", error);
-        setState("failed");
+        note(`Could not start: ${error}`);
+        if (!gone) onFail();
       }
     };
 
     let resizer: ResizeObserver | undefined;
-    // Fetch the 3D code once the hero has settled; draw only while on screen.
+    // Build the road once the hero has settled; draw only while on screen.
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       wake();
@@ -256,6 +289,7 @@ export default function DriveScene({ onLost }: { onLost: () => void }) {
     const timer = window.setTimeout(() => void start(), 900);
     // Graphics memory can be taken away at any time; the parent starts afresh.
     const lost = () => {
+      note("The phone took the graphics memory back");
       if (!gone) onLost();
     };
     canvas.addEventListener("webglcontextlost", lost);
@@ -272,7 +306,7 @@ export default function DriveScene({ onLost }: { onLost: () => void }) {
       document.removeEventListener("visibilitychange", wake);
       drive?.dispose();
     };
-  }, [onLost]);
+  }, [onLost, onFail]);
 
   return (
     <section
@@ -282,13 +316,21 @@ export default function DriveScene({ onLost }: { onLost: () => void }) {
       className="drive"
     >
       <div className="drive-stage">
+        {/* The hero's photo, already downloaded, stands in until the road is ready. */}
+        <Image
+          src="/images/passu-cones.jpg"
+          alt=""
+          fill
+          sizes={heroSizes}
+          className="drive-standin"
+        />
         <canvas
           ref={canvasRef}
           aria-hidden="true"
           className={state === "ready" ? "opacity-100" : "opacity-0"}
         />
         {state === "waiting" && (
-          <p className="drive-loading" role="status">
+          <p className="sign drive-loading" role="status">
             Loading the road…
           </p>
         )}
