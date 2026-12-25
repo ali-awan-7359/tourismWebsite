@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Karakoram Trails by Luqman
 
-## Getting Started
+Website for Karakoram Trails, which runs trips through northern Pakistan from Skardu.
+The page is laid out as a drive up the Karakoram Highway and ends in a trip planner
+that writes a WhatsApp message to Luqman.
 
-First, run the development server:
+Live site: https://tourism-website-five-chi.vercel.app
+
+## Run it
+
+Needs Node.js 20.9 or newer.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run dev      # http://localhost:3000
+npm run dev -- -p 3117   # if port 3000 is taken
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Before pushing:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The build downloads the fonts from Google, so it needs an internet connection.
 
-## Learn More
+## Change the content
 
-To learn more about Next.js, take a look at the following resources:
+| To change | Edit |
+| --- | --- |
+| Places, altitudes, seasons, Urdu names, photos | `src/lib/places.ts` |
+| WhatsApp number, social links, site address | `src/lib/site.ts` |
+| Luqman's story | `src/components/LuqmanStory.tsx` |
+| Walk / Drive / Stay a while | `src/components/Days.tsx` |
+| Search title, description, share image | `src/app/layout.tsx` |
+| Colours and shared styles | `src/app/globals.css` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Add or edit a place
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Each entry in `src/lib/places.ts` appears on the road and in the planner, in the
+order listed. The road redraws itself to fit.
 
-## Deploy on Vercel
+- `seasons` has 12 numbers, January to December: `2` good, `1` possible but cold,
+  `0` usually shut by snow. The planner shows these when a month is picked.
+- `photo` is optional. Put the file in `public/images` and give its real pixel
+  width and height, because photos are never shown larger than that. Aim for
+  1600px wide or more.
+- The sign in the hero lists the first four places.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## How the page fits together
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`src/app/page.tsx` puts the sections in order:
+
+| Component | What it does |
+| --- | --- |
+| `Navigation` | Sticky top bar, with a full-screen menu on phones |
+| `Hero` | Title between two layers of the Passu photo, plus the highway sign |
+| `RoadWords` | "GO FURTHER" painted on the tarmac |
+| `Places` | The stops, with milestones and "Add to my trip" |
+| `Road` | Measures the stops, draws the road through them and drives the car on scroll |
+| `Days` | What a trip involves, over the film |
+| `LuqmanStory` | About Luqman |
+| `Planner` | Builds the WhatsApp message |
+| `Footer` | Social links |
+
+`Trip` holds the chosen places, so the stops and the planner stay in sync.
+Nothing is stored or sent by the site itself.
+
+### Hero images
+
+`passu-front.webp` is the top 60% of `passu-cones.jpg` with the blue sky made
+transparent, so the clouds and peaks pass in front of the title. If you replace the
+photo, make a matching cutout too, and a new `og.jpg` (1200 × 630), the image shown
+when the link is shared.
+
+## Built with
+
+Next.js 16, React 19, Tailwind CSS 4 and Motion. Type is Overpass, based on highway
+sign lettering, with Noto Nastaliq Urdu for the Urdu names.
