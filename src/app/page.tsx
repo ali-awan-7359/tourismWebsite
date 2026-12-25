@@ -1,13 +1,13 @@
+import Days from "@/components/Days";
+import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
-import StorySection from "@/components/StorySection";
-import MountainReveal from "@/components/MountainReveal";
-import Destinations from "@/components/Destinations";
-import Experiences from "@/components/Experiences";
 import LuqmanStory from "@/components/LuqmanStory";
-import Contact from "@/components/Contact";
-import SocialLinks from "@/components/SocialLinks";
-
-const siteUrl = "https://tourism-website-five-chi.vercel.app";
+import Navigation from "@/components/Navigation";
+import Places from "@/components/Places";
+import Planner from "@/components/Planner";
+import RoadWords from "@/components/RoadWords";
+import { TripProvider } from "@/components/Trip";
+import { siteUrl, socials, whatsappNumber } from "@/lib/site";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -23,11 +23,8 @@ const structuredData = {
   description:
     "Karakoram Trails by Luqman offers mountain journeys and tourism experiences across northern Pakistan, including Hunza, Passu, Gilgit-Baltistan and surrounding destinations.",
   image: `${siteUrl}/images/passu-cones.jpg`,
-  sameAs: [
-    "https://www.instagram.com/malik98765432100000",
-    "https://www.facebook.com/KarakoramTrailsByLuqman",
-    "https://youtube.com/@karakoramtrailsbyluqman",
-  ],
+  sameAs: socials.map((social) => social.href),
+  telephone: `+${whatsappNumber}`,
   areaServed: {
     "@type": "Country",
     name: "Pakistan",
@@ -68,16 +65,18 @@ export default function Home() {
         }}
       />
 
-      <main>
-        <Hero />
-        <StorySection />
-        <MountainReveal />
-        <Destinations />
-        <Experiences />
-        <LuqmanStory />
-        <Contact />
-        <SocialLinks />
-      </main>
+      <TripProvider>
+        <Navigation />
+        <main>
+          <Hero />
+          <RoadWords />
+          <Places />
+          <Days />
+          <LuqmanStory />
+          <Planner />
+        </main>
+        <Footer />
+      </TripProvider>
     </>
   );
 }

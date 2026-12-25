@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Noto_Nastaliq_Urdu, Overpass } from "next/font/google";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Overpass descends from the lettering on highway signs.
+const overpass = Overpass({
+  variable: "--font-overpass",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+// Place names on the milestones and signs. Small and mostly below the fold, so not preloaded.
+const nastaliq = Noto_Nastaliq_Urdu({
+  variable: "--font-nastaliq",
+  subsets: ["arabic"],
+  preload: false,
 });
-
-const siteUrl = "https://tourism-website-five-chi.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -87,9 +89,9 @@ export const metadata: Metadata = {
       "Explore the mountains, valleys and cultures of northern Pakistan with Karakoram Trails by Luqman.",
     images: [
       {
-        url: "/images/passu-cones-optimized.jpg",
-        width: 2400,
-        height: 2400,
+        url: "/images/og.jpg",
+        width: 1200,
+        height: 630,
         alt: "Passu Cones in the Karakoram Mountains of northern Pakistan",
       },
     ],
@@ -100,7 +102,7 @@ export const metadata: Metadata = {
     title: "Karakoram Trails by Luqman | Explore Northern Pakistan",
     description:
       "Explore the mountains, valleys and cultures of northern Pakistan with Karakoram Trails by Luqman.",
-    images: ["/images/passu-cones-optimized.jpg"],
+    images: ["/images/og.jpg"],
   },
 
   robots: {
@@ -126,9 +128,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${overpass.variable} ${nastaliq.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

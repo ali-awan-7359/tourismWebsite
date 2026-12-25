@@ -1,31 +1,209 @@
 @import "tailwindcss";
 
-:root {
-  --background: #0b0d0c;
-  --foreground: #f4f0e8;
-}
-
-* {
-  box-sizing: border-box;
+/* Colours come from the photographs: road paint, asphalt, the sky over Passu,
+   snow, and the green of Pakistani highway signs. */
+@theme {
+  --color-paint: #ffc21a;
+  --color-asphalt: #414143;
+  --color-tar: #1d1e20;
+  --color-snow: #eef2f4;
+  --color-sky: #0a3f8c;
+  --color-sign: #075c36;
+  --font-sans: var(--font-overpass), "Highway Gothic", Arial, sans-serif;
+  --font-urdu: var(--font-nastaliq), "Noto Nastaliq Urdu", serif;
+  --breakpoint-xs: 26rem;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  background: var(--color-asphalt);
 }
 
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  overflow-x: hidden;
+  overflow-x: clip;
+  background: var(--color-snow);
+  color: var(--color-tar);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+button {
+  cursor: pointer;
 }
 
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-paint);
+  color: var(--color-tar);
+}
+
+.gutter {
+  padding-inline: max(1.25rem, 4vw);
+}
+
+.heading {
+  font-size: clamp(2.6rem, 7vw, 6.25rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.urdu {
+  font-family: var(--font-urdu);
+  line-height: 2;
+}
+
+/* ---------- Buttons: flat, squared, like plates bolted to a post ---------- */
+.plate {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 6px;
+  padding: 0.55rem 1.25rem 0.4rem;
+  font-weight: 800;
+  line-height: 1.2;
+  transition:
+    background-color 150ms,
+    color 150ms,
+    transform 150ms;
+}
+.plate:active {
+  transform: translateY(2px);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative;
+  height: max(100vw, 100svh - 3.75rem);
+  overflow: clip;
+  background: var(--color-sky);
+}
+.hero-scene {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+.hero-title {
+  position: absolute;
+  inset-inline: 0;
+  top: 1.4vw;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--color-paint);
+  font-size: 15.7vw;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.hero-title span {
+  display: inline-block;
+}
+/* On phones the letters are stretched, the way road lettering is. */
+@media (max-width: 47.99rem) {
+  .hero-title span {
+    transform: scaleY(1.7);
+    transform-origin: top;
+  }
+}
+
+/* ---------- Highway sign ---------- */
+.sign {
+  border-radius: 14px;
+  background: var(--color-sign);
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 5px var(--color-sign),
+    inset 0 0 0 8px #fff;
+}
+
+/* ---------- Words painted on the road ---------- */
+.painted {
+  perspective: 60rem;
+}
+.painted p {
+  padding-top: 0.15em;
+  transform: rotateX(48deg) scaleY(2.1);
+  transform-origin: 50% 100%;
+  color: #f3f3ef;
+  font-weight: 900;
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  text-align: center;
+  /* chipped paint */
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .2' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 -9 0 0 7'/%3E%3C/filter%3E%3Crect width='500' height='500' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dash {
+  width: clamp(8px, 1.1vw, 16px);
+  background: #f3f3ef;
+}
+
+/* ---------- Milestone: white stone, yellow cap ---------- */
+.milestone {
+  display: flex;
+  width: 6.5rem;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 3.25rem 3.25rem 0 0;
+  background: linear-gradient(90deg, #fff 60%, #d5dadd);
+  color: var(--color-tar);
+  text-align: center;
+  box-shadow: 0 10px 0 -4px rgb(29 30 32 / 0.22);
+}
+.milestone-cap {
+  width: 100%;
+  background: linear-gradient(90deg, var(--color-paint) 60%, #dda000);
+  padding: 0.9rem 0.25rem 0.1rem;
+}
+
+/* ---------- Painted kerb, as in the car park photo ---------- */
+.kerb {
+  height: 1.5rem;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-tar) 0 5rem,
+    var(--color-paint) 5rem 10rem
+  );
+}
+
+/* ---------- Film ---------- */
+.film {
+  background: #a3e4fc;
+}
+.film-frame {
+  mask-image: linear-gradient(transparent, #000 34%);
+}
+
+dialog.menu {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  background: var(--color-sign);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
