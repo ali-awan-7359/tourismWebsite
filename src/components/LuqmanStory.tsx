@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { whatsappLink } from "@/lib/site";
+import SkarduTime from "./SkarduTime";
 
 export default function LuqmanStory() {
   return (
@@ -49,6 +50,7 @@ export default function LuqmanStory() {
           >
             Ask Luqman a question
           </a>
+          <SkarduTime />
         </div>
       </div>
     </section>

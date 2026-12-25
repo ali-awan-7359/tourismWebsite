@@ -110,6 +110,12 @@ button {
 }
 .hero-title span {
   display: inline-block;
+  animation: rise 2.2s 0.15s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes rise {
+  from {
+    translate: 0 max(30vw, 30svh);
+  }
 }
 /* On phones the letters are stretched, the way road lettering is. */
 @media (max-width: 47.99rem) {
@@ -127,6 +133,37 @@ button {
   box-shadow:
     inset 0 0 0 5px var(--color-sign),
     inset 0 0 0 8px #fff;
+}
+
+/* ---------- Weather and water along the road ---------- */
+.snowfall {
+  position: absolute;
+  inset: auto 0 14rem;
+  height: 58rem;
+  overflow: clip;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 35% 70%, transparent);
+}
+.snowfall i {
+  position: absolute;
+  top: -1rem;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.8;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  to {
+    transform: translate(-5rem, 60rem);
+  }
+}
+.river-flow {
+  animation: flow 5s linear infinite;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -120;
+  }
 }
 
 /* ---------- Words painted on the road ---------- */
@@ -204,6 +241,7 @@ dialog.menu {
   *,
   *::before,
   *::after {
+    animation: none !important;
     transition-duration: 0.01ms !important;
   }
 }

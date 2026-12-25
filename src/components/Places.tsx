@@ -5,6 +5,15 @@ import { places, type Place } from "@/lib/places";
 import Road from "./Road";
 import { useTrip } from "./Trip";
 
+// Spread by fixed steps rather than at random, so server and browser agree.
+const flakes = Array.from({ length: 44 }, (_, index) => ({
+  left: `${((index * 61.8) % 100).toFixed(1)}%`,
+  width: 3 + (index % 4) * 1.5,
+  height: 3 + (index % 4) * 1.5,
+  animationDuration: `${9 + (index % 7) * 1.7}s`,
+  animationDelay: `${-((index * 3.7) % 19).toFixed(1)}s`,
+}));
+
 function Milestone({ place }: { place: Place }) {
   return (
     <div className="milestone">
@@ -27,11 +36,12 @@ function Stop({ place, flip }: { place: Place; flip: boolean }) {
   const { chosen, toggle } = useTrip();
   const added = chosen.includes(place.id);
   const { photo } = place;
+  const night = place.id === "khunjerab";
 
   return (
     <article
       id={place.id}
-      className={`grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-5 md:gap-x-10 ${
+      className={`${night ? "text-white" : ""} grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-5 md:gap-x-10 ${
         flip
           ? "md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
           : "md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
@@ -42,8 +52,9 @@ function Stop({ place, flip }: { place: Place; flip: boolean }) {
       <div className={flip ? "" : "md:justify-self-end"}>
         {photo && (
           <div
-            className="relative"
-            style={{ maxWidth: Math.min(photo.width, 680) }}
+            data-keep
+            className="relative border-8 border-white shadow-[0_10px_24px_rgb(29_30_32/0.28)] md:border-12"
+            style={{ maxWidth: Math.min(photo.width + 24, 700) }}
           >
             <Image
               src={photo.src}
@@ -60,11 +71,15 @@ function Stop({ place, flip }: { place: Place; flip: boolean }) {
             </div>
           </div>
         )}
-        {!photo && <Milestone place={place} />}
+        {!photo && (
+          <div data-keep className="w-fit">
+            <Milestone place={place} />
+          </div>
+        )}
 
-        <div className="mt-10 max-w-xl">
+        <div data-keep className="mt-10 max-w-xl">
           <h3 className="heading">{place.name}</h3>
-          <p className="mt-1 text-lg font-bold text-sky">{place.region}</p>
+          <p className={`mt-1 text-lg font-bold ${night ? "text-paint" : "text-sky"}`}>{place.region}</p>
           <p className="mt-4 text-lg">{place.description}</p>
 
           <dl className="mt-5 space-y-3">
@@ -87,7 +102,9 @@ function Stop({ place, flip }: { place: Place; flip: boolean }) {
               className={`plate ${
                 added
                   ? "bg-sign text-white hover:bg-tar"
-                  : "bg-tar text-white hover:bg-sky"
+                  : night
+                    ? "bg-paint text-tar hover:bg-white"
+                    : "bg-tar text-white hover:bg-sky"
               }`}
             >
               {added ? "Added to my trip" : "Add to my trip"}
@@ -119,12 +136,18 @@ export default function Places() {
         Places along the road
       </h2>
 
-      <div className="gutter relative mx-auto max-w-7xl space-y-24 pt-64 md:space-y-72 md:pt-[36rem]">
+      <div className="gutter relative mx-auto max-w-7xl space-y-40 pt-64 md:space-y-88 md:pt-[36rem]">
         {places.map((place, index) => (
           <Stop key={place.id} place={place} flip={index % 2 === 1} />
         ))}
       </div>
-      <div className="h-28 md:h-40" />
+      <div className="h-72 md:h-[30rem]" />
+
+      <div aria-hidden="true" className="snowfall">
+        {flakes.map((flake) => (
+          <i key={flake.left} style={flake} />
+        ))}
+      </div>
     </section>
   );
 }

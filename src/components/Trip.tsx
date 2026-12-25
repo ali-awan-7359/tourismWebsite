@@ -5,6 +5,7 @@ import { createContext, useContext, useState } from "react";
 type Trip = {
   chosen: string[];
   toggle: (id: string) => void;
+  choose: (ids: string[]) => void;
 };
 
 const TripContext = createContext<Trip | null>(null);
@@ -20,7 +21,7 @@ export function TripProvider({ children }: { children: React.ReactNode }) {
         : [...current, id],
     );
 
-  return <TripContext value={{ chosen, toggle }}>{children}</TripContext>;
+  return <TripContext value={{ chosen, toggle, choose: setChosen }}>{children}</TripContext>;
 }
 
 export function useTrip() {

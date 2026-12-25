@@ -34,6 +34,8 @@ The build downloads the fonts from Google, so it needs an internet connection.
 | Luqman's story | `src/components/LuqmanStory.tsx` |
 | Walk / Drive / Stay a while | `src/components/Days.tsx` |
 | Search title, description, share image | `src/app/layout.tsx` |
+| Ground colours and scenery at each stop | `src/lib/scenery.ts` |
+| Ready-made trip ideas | `ideas` in `src/components/Planner.tsx` |
 | Colours and shared styles | `src/app/globals.css` |
 
 ### Add or edit a place
@@ -46,6 +48,9 @@ order listed. The road redraws itself to fit.
 - `photo` is optional. Put the file in `public/images` and give its real pixel
   width and height, because photos are never shown larger than that. Aim for
   1600px wide or more.
+- A new place also needs an entry with the same `id` in `src/lib/scenery.ts`.
+- The last place is always the night scene, and the river runs before the one
+  before it.
 - The sign in the hero lists the first four places.
 
 ## How the page fits together
@@ -59,8 +64,9 @@ order listed. The road redraws itself to fit.
 | `RoadWords` | "GO FURTHER" painted on the tarmac |
 | `Places` | The stops, with milestones and "Add to my trip" |
 | `Road` | Measures the stops, draws the road through them and drives the car on scroll |
+| `SceneryDefs` | Drawings of the trees, dunes, rocks and animals beside the road |
 | `Days` | What a trip involves, over the film |
-| `LuqmanStory` | About Luqman |
+| `LuqmanStory` | About Luqman, with the current time in Skardu |
 | `Planner` | Builds the WhatsApp message |
 | `Footer` | Social links |
 

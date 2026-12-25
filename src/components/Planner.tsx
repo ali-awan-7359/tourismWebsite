@@ -7,6 +7,18 @@ import { useTrip } from "./Trip";
 
 const lengths = ["3 to 5 days", "About a week", "10 days or more"];
 
+const ideas = [
+  { name: "Blossom in Hunza", places: ["hunza", "passu"], month: 3, length: 1 },
+  { name: "Camp under Nanga Parbat", places: ["fairy-meadows"], month: 6, length: 0 },
+  { name: "Snow on the Skardu dunes", places: ["skardu"], month: 0, length: 0 },
+  {
+    name: "All the way to China",
+    places: places.map((place) => place.id),
+    month: 8,
+    length: 2,
+  },
+];
+
 const seasonNotes: Record<Season, string> = {
   2: "Good time to go",
   1: "Possible, but cold",
@@ -19,7 +31,7 @@ const optionOn = "border-paint bg-paint text-tar";
 const optionOff = "border-white/50 hover:border-white";
 
 export default function Planner() {
-  const { chosen, toggle } = useTrip();
+  const { chosen, toggle, choose } = useTrip();
   const [month, setMonth] = useState<number | null>(null);
   const [length, setLength] = useState<string | null>(null);
   const [people, setPeople] = useState(2);
@@ -48,6 +60,24 @@ export default function Planner() {
             Pick what you know and leave the rest. It becomes a WhatsApp
             message to Luqman that you can edit before you send it.
           </p>
+
+          <h3 className="mt-10 text-2xl font-black">Start from an idea</h3>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {ideas.map((idea) => (
+              <button
+                key={idea.name}
+                type="button"
+                onClick={() => {
+                  choose(idea.places);
+                  setMonth(idea.month);
+                  setLength(lengths[idea.length]);
+                }}
+                className={`${option} ${optionOff} text-left`}
+              >
+                {idea.name}
+              </button>
+            ))}
+          </div>
 
           <div className="mt-12 grid gap-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20">
             <div className="space-y-10">
